@@ -59,7 +59,8 @@ button,input,textarea{font:inherit;color:inherit}
 .side.open{transform:none}
 .scrim.open{display:block;position:fixed;inset:0;background:rgba(46,42,61,.25);z-index:15}
 .topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10;background:var(--lav);color:var(--ink);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
-.topbar button{background:#fff;color:var(--ink);border:1px solid var(--lav2);border-radius:10px;min-height:44px;padding:0 14px;font-weight:700;cursor:pointer}
+.topbar button{background:none;color:var(--ink);border:0;width:44px;height:44px;display:grid;place-items:center;padding:0;cursor:pointer;margin-left:-6px}
+.topbar button:focus-visible{outline:2px solid #a998ea;border-radius:8px}
 .topbar span{font:700 20px "Barlow Condensed",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 </style>
@@ -70,7 +71,7 @@ button,input,textarea{font:inherit;color:inherit}
     <nav class="nav" id="nav"></nav>
   </aside>
   <div>
-    <header class="topbar"><button type="button" id="menu" aria-controls="side" aria-expanded="false">Days</button><span id="toptitle">Today</span></header>
+    <header class="topbar"><button type="button" id="menu" aria-controls="side" aria-expanded="false" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><span id="toptitle">Today</span></header>
     <main id="main"></main>
   </div>
 </div>
