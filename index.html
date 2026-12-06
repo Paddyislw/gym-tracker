@@ -142,6 +142,26 @@ textarea{width:100%;min-height:120px;border:1.5px solid var(--lav2);border-radiu
 .toast.show{display:block}
 </style>
 <div class="toast" id="toast" role="status"></div>
+<style>
+.ph img{cursor:zoom-in}
+.lb{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom))}
+.lb[hidden]{display:none}
+.lbtop{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.lbtop h2{font-size:24px;margin:0;flex:1}
+.lbx{width:44px;height:44px;border:0;border-radius:50%;background:var(--lav);font-size:24px;line-height:1;cursor:pointer;color:var(--ink)}
+.lbimg{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;touch-action:pan-y pinch-zoom}
+.lbimg img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px;background:var(--faint)}
+.lbnav{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.lbnav button{min-height:44px;min-width:110px;border:1.5px solid var(--lav2);border-radius:999px;background:#fff;font-weight:700;cursor:pointer;color:var(--ink)}
+.lbnav button[aria-pressed=true]{background:var(--lav2);border-color:#b9a9f0}
+.lbhint{text-align:center;font-size:13px;color:var(--soft);margin:8px 0 0}
+</style>
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-labelledby="lbt">
+  <div class="lbtop"><h2 id="lbt"></h2><button type="button" class="lbx" id="lbx" aria-label="Close">&times;</button></div>
+  <div class="lbimg" id="lbimg"><img id="lbi" alt=""></div>
+  <div class="lbnav"><button type="button" data-j="0">Start</button><button type="button" data-j="1">Finish</button></div>
+  <p class="lbhint">Swipe to switch between start and finish. Turn your phone sideways for a bigger view.</p>
+</div>
 
 <script>
 {
@@ -425,6 +445,19 @@ function renderData(){
 <div class="panel"><h2>Restore</h2><p class="note">Choose a backup file, or paste backup text, then tap Restore. This replaces what is on this device.</p><input type="file" id="file" accept="application/json,.json"><textarea id="paste" placeholder="Paste backup text here"></textarea><div class="row"><button class="btn" type="button" id="imp">Restore</button><button class="btn alt" type="button" id="wipe">Clear all data</button></div></div>`;
   document.getElementById("file").addEventListener("change",ev=>{const f=ev.target.files[0];if(!f)return;f.text().then(t=>{document.getElementById("paste").value=t;toast("File loaded; tap Restore")})});
 }
+
+/* ---------- photo viewer ---------- */
+const lb=document.getElementById("lb"),lbi=document.getElementById("lbi"),lbt=document.getElementById("lbt");
+let lbk=null,lbj=0;
+function lbShow(j){lbj=j;lbi.src=`images/full/${lbk}_${j}.jpg`;lbi.alt=`${lbt.textContent}, ${j?"finish":"start"} position`;lb.querySelectorAll(".lbnav button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.j===j)))}
+function lbOpen(k,j){lbk=k;lbt.textContent=EX[k].n;lb.hidden=false;document.body.style.overflow="hidden";lbShow(j);document.getElementById("lbx").focus()}
+function lbClose(){lb.hidden=true;document.body.style.overflow="";lbk=null}
+main.addEventListener("click",e=>{const im=e.target.closest(".ph img");if(!im)return;const m=im.getAttribute("src").match(/images\/(\w+)_(\d)\.jpg/);if(m)lbOpen(m[1],+m[2])});
+lb.addEventListener("click",e=>{if(e.target.id=="lbx"||e.target===lb||e.target.id=="lbimg")lbClose();const b=e.target.closest(".lbnav button");if(b)lbShow(+b.dataset.j)});
+document.addEventListener("keydown",e=>{if(lb.hidden)return;if(e.key=="Escape")lbClose();if(e.key=="ArrowRight"||e.key=="ArrowLeft")lbShow(lbj?0:1)});
+let tx=null;
+lb.addEventListener("touchstart",e=>{tx=e.touches[0].clientX},{passive:true});
+lb.addEventListener("touchend",e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>40)lbShow(lbj?0:1);tx=null});
 
 function render(){
   renderNav();
