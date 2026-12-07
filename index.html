@@ -377,6 +377,7 @@ function histHTML(day,it){
   return sp+ds.slice(0,20).map(d=>{const e=DB.log[d][tk];const reps=e.r.slice(0,it.s).filter(x=>+x>0).join(", ");const ws=[...new Set(e.w.slice(0,it.s).filter(x=>+x>0))].join("/");return `<div class="hrow"><span>${nice(d)}</span><span>${ws?esc(ws)+" "+UNIT[it.ty]+" x ":""}${esc(reps)}</span></div>`}).join("");
 }
 function goalHTML(it,tw,e){
+  {const ws=e.w.slice(0,it.s).map(Number).filter(x=>x>0);if(ws.length&&it.ty!="bw"&&it.ty!="time")tw=Math.min(...ws);}
   const unit=it.u=="s"?" s":it.u=="m"?" m":" reps";
   const r=e.r.slice(0,it.s).map(x=>+x||0);
   const pills=Array.from({length:it.s},(_,i)=>{const v=r[i];const c=v>=it.hi?"g hit":v>0?"g part":"g";return `<span class="${c}"><b>Set ${i+1}</b>${v>0?v+" / ":""}${it.hi}${unit}</span>`}).join("");
