@@ -471,19 +471,22 @@ lb.addEventListener("touchend",e=>{if(tx==null)return;const dx=e.changedTouches[
 /* ---------- warm-ups ---------- */
 const W=(i,n,dose,how,why)=>({i,n,dose,how,why});
 const WU={
-push:{t:"Push warm-up",days:"Tuesday and Friday",min:"8-10 min",first:"bench press",steps:[
+push:{t:"Push warm-up",days:"Tuesday and Friday",min:"6-8 min",first:"bench press",steps:[
  W("arm_circles","Arm circles","10 forwards, 10 backwards","Start small and make the circles bigger each rep.","Gets blood into the shoulders."),
+ W("dynamic_back_stretch","Vertical arm circles","10 forwards, 10 backwards","Arms straight, swing them in big circles up past your ears and down past your hips, like a backstroke. Start slow and build up.","Takes your shoulders through their full overhead range before you press or pull."),
  W("band_pull_apart","Band pull-apart","2 x 15","Light band, arms straight at chest height; pull until the band touches your chest and squeeze your shoulder blades.","Switches on the upper back so your shoulders stay steady on the bench."),
  W("external_rotation_with_band","Band external rotation","1 x 12 per arm","Elbow pinned to your side, bent 90 degrees; rotate your hand outward slowly.","Warms the small rotator cuff muscles that protect the shoulder when pressing."),
  W("cat_stretch","Cat-cow","8 slow reps","On hands and knees, round your back up, then let it sag and look up. Move with your breathing.","Loosens your upper back for a better bench setup and overhead press."),
  W("incline_push_up","Incline push-up","1 x 10, easy","Hands on a bench or box, body in a straight line, smooth reps.","Rehearses the pressing pattern before any weight goes on.")]},
 pull:{t:"Pull warm-up",days:"Monday and Thursday",min:"8-10 min",first:"assisted pull-up",steps:[
  W("arm_circles","Arm circles","10 forwards, 10 backwards","Start small and make the circles bigger each rep.","Gets blood into the shoulders."),
+ W("dynamic_back_stretch","Vertical arm circles","10 forwards, 10 backwards","Arms straight, swing them in big circles up past your ears and down past your hips, like a backstroke. Start slow and build up.","Takes your shoulders through their full overhead range before you press or pull."),
  W("cat_stretch","Cat-cow","8 slow reps","On hands and knees, round your back up, then let it sag and look up.","Mobilises your spine before rows load it."),
+ W("lower_back_curl","Cobra stretch","5 slow reps, hold 2-3 seconds","Lie face down with hands under your shoulders. Push your chest up while your hips stay on the floor. Go only as high as feels comfortable.","Gently stretches your lower back and opens your chest after cat-cow."),
  W("scapular_pull_up","Scapular pull-up","2 x 8","On the assist machine with extra help: hang with straight arms, then pull your shoulders down away from your ears without bending your elbows.","Teaches your lats and shoulder blades to start every pull."),
  W("band_pull_apart","Band pull-apart","1 x 15","Light band, arms straight; squeeze your shoulder blades together.","Wakes up the upper back and rear shoulders."),
  W("straight_arm_pulldown","Straight-arm pulldown","1 x 12, light","At a cable with a bar or rope: arms nearly straight, sweep the handle down to your thighs.","Gets your lats working before pulldowns and rows.")]},
-legs:{t:"Legs + core warm-up",days:"Wednesday and Saturday",min:"10-12 min",first:"deadlift or squat",steps:[
+legs:{t:"Legs + core warm-up",days:"Wednesday and Saturday",min:"8-10 min",first:"deadlift or squat",steps:[
  W("standing_hip_circles","Standing hip circles","8 each way per leg","Hold the rack for balance; draw big slow circles with your knee.","Loosens the hips in every direction."),
  W("inchworm","Inchworm","5 reps","Bend down, walk your hands out to a plank, walk them back. If this is uncomfortable, do 10 hip hinges with hands on your thighs instead.","Warms the hamstrings and core, which matters most before deadlifts."),
  W("worlds_greatest_stretch","World's greatest stretch","4 per side","Step into a long lunge, put the same-side elbow down toward your instep, then rotate that arm to the ceiling. Hold 2 seconds each position.","Opens hips, hip flexors and upper back in one move."),
@@ -496,10 +499,10 @@ function renderWU(key){
   const w=WU[key];
   document.getElementById("toptitle").textContent=w.t;
   let h=`<div class="dayhead"><div><h1>${esc(w.t)}</h1><p>Before ${esc(w.days)}. About ${esc(w.min)}, done in this order.</p></div></div>
-<div class="summary"><span>${w.steps.length+2} steps</span><span>${esc(w.min)}</span><span>No heavy stretching holds</span></div>
-<div class="wustep plain"><span class="num">1</span><div><h2 class="cond">Easy cardio</h2><p class="dose">3-5 minutes</p><p>Bike or walk at an easy pace until you feel slightly warm.</p><p class="why">Raises body temperature so muscles and joints move better.</p></div></div>`;
-  h+=w.steps.map((s,i)=>`<article class="ex wu" data-title="${esc(s.n)}"><div class="ph"><div><img src="images/wu/${s.i}_0.jpg" alt="${esc(s.n)}, start" loading="lazy"><span>Start</span></div><div><img src="images/wu/${s.i}_1.jpg" alt="${esc(s.n)}, finish" loading="lazy"><span>Finish</span></div></div><div class="exb"><div class="exh"><span class="num">${i+2}</span><div><h2>${esc(s.n)}</h2><div class="dose">${esc(s.dose)}</div></div></div><p class="how">${esc(s.how)}</p><p class="tip">${esc(s.why)}</p></div></article>`).join("");
-  h+=`<div class="wustep plain"><span class="num">${w.steps.length+2}</span><div><h2 class="cond">Ramp-up sets</h2><p>Go to your first exercise (${esc(w.first)}) and do the warm-up sets listed on its card, then start your working sets.</p><p class="why">Light sets with few reps prepare you for the heavy weight without tiring you.</p></div></div>
+<div class="summary"><span>${w.steps.length+1} steps</span><span>${esc(w.min)}</span><span>No heavy stretching holds</span></div>
+`;
+  h+=w.steps.map((s,i)=>`<article class="ex wu" data-title="${esc(s.n)}"><div class="ph"><div><img src="images/wu/${s.i}_0.jpg" alt="${esc(s.n)}, start" loading="lazy"><span>Start</span></div><div><img src="images/wu/${s.i}_1.jpg" alt="${esc(s.n)}, finish" loading="lazy"><span>Finish</span></div></div><div class="exb"><div class="exh"><span class="num">${i+1}</span><div><h2>${esc(s.n)}</h2><div class="dose">${esc(s.dose)}</div></div></div><p class="how">${esc(s.how)}</p><p class="tip">${esc(s.why)}</p></div></article>`).join("");
+  h+=`<div class="wustep plain"><span class="num">${w.steps.length+1}</span><div><h2 class="cond">Ramp-up sets</h2><p>Go to your first exercise (${esc(w.first)}) and do the warm-up sets listed on its card, then start your working sets.</p><p class="why">Light sets with few reps prepare you for the heavy weight without tiring you.</p></div></div>
 <p class="note" style="margin-top:14px">Keep these moving and light; save long stretching holds for after your session, since holding stretches for a long time right before lifting can slightly reduce strength.</p>`;
   main.innerHTML=h;
 }
