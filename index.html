@@ -146,6 +146,11 @@ textarea{width:100%;min-height:120px;border:1.5px solid var(--lav2);border-radiu
 .how{margin:0;font-size:15px}
 .why{font-size:14px;color:var(--soft)}
 .wulink{background:var(--peach);border:0;border-radius:999px;padding:4px 14px;font-size:14px;font-weight:700;color:#b4473a;cursor:pointer;min-height:32px}
+.exn{flex:1}
+.ytb{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;margin-top:2px}
+.ytb:hover{background:#fff1ef}
+.ytb:focus-visible{outline:2px solid #a998ea;outline-offset:2px}
+@media(max-width:420px){.ytb span{display:none}.ytb{padding:0 10px}}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:10px 16px;font-weight:600;z-index:30;display:none}
 .toast.show{display:block}
 </style>
@@ -174,6 +179,10 @@ textarea{width:100%;min-height:120px;border:1.5px solid var(--lav2);border-radiu
 <script>
 {
 /* ---------- exercise library ---------- */
+const YQ={"assist": "assisted pull up machine proper form", "pulldown": "lat pulldown proper form", "bor": "barbell bent over row proper form", "sapd": "single arm lat pulldown cable form", "preach": "preacher curl machine proper form", "hammer": "dumbbell hammer curl proper form", "bench": "barbell bench press proper form", "incline": "incline dumbbell press proper form", "spress": "shoulder press machine proper form", "pec": "pec deck chest fly machine form", "latm": "lateral raise machine proper form", "push": "tricep pushdown proper form", "ohtri": "cable overhead tricep extension form", "squat": "smith machine squat proper form", "rdl": "romanian deadlift proper form", "legp": "leg press proper form", "legx": "leg extension proper form", "legc": "seated leg curl proper form", "calf": "standing calf raise proper form", "pallof": "pallof press proper form", "crunch": "cable crunch proper form", "side": "side plank proper form", "tbar": "landmine t bar row with handle form", "cgpd": "close grip v bar lat pulldown form", "rpec": "reverse pec deck rear delt fly form", "icurl": "incline dumbbell curl proper form", "lat": "dumbbell lateral raise proper form", "dead": "conventional deadlift proper form beginners", "hang": "captain's chair knee raise form", "plank": "plank proper form", "carry": "suitcase carry form"};
+const yt=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
+const YTI='<svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" rx="4" fill="#e24a3b"/><path d="M9 4.5v7l6-3.5z" fill="#fff"/></svg>';
+const ytBtn=q=>`<a class="ytb" href="${yt(q)}" target="_blank" rel="noopener" aria-label="Watch form video on YouTube">${YTI}<span>Form video</span></a>`;
 const EX={
 assist:{n:"Assisted pull-up",a:"Pull up machine",cap:"Photo shows a band; the assist machine is the same movement.",tall:1},
 pulldown:{n:"Lat pulldown",a:"Machine lat pull down"},
@@ -374,7 +383,7 @@ function exCard(day,it,n){
   return `<article class="ex" data-tk="${tk}" data-k="${it.k}" data-day="${day.id}" data-title="${esc(x.n)}">
 <div class="ph${x.tall?" tall":""}"><div><img src="images/${it.k}_0.jpg" alt="${esc(x.n)}, start" loading="lazy"><span>Start</span></div><div><img src="images/${it.k}_1.jpg" alt="${esc(x.n)}, finish" loading="lazy"><span>Finish</span></div></div>
 <div class="exb">
-<div class="exh"><span class="num">${n}</span><div><h2>${esc(x.n)}</h2>${x.a?`<div class="alias">Your name: ${esc(x.a)}</div>`:""}</div></div>
+<div class="exh"><span class="num">${n}</span><div class="exn"><h2>${esc(x.n)}</h2>${x.a?`<div class="alias">Your name: ${esc(x.a)}</div>`:""}</div>${ytBtn(YQ[it.k]||x.n+" proper form")}</div>
 ${x.cap?`<p class="cap">${esc(x.cap)}</p>`:""}
 <div class="target"><span class="lbl">Today's target</span><span class="big">${esc(big)}</span><span class="why">${esc(why)}</span></div>
 <dl class="facts"><dt>Warm-up</dt><dd>${esc(it.wu)}</dd><dt>Effort</dt><dd>Stop with ${esc(it.rir)} reps left</dd><dt>Rest</dt><dd>${esc(it.rest)}</dd></dl>
@@ -501,7 +510,7 @@ function renderWU(key){
   let h=`<div class="dayhead"><div><h1>${esc(w.t)}</h1><p>Before ${esc(w.days)}. About ${esc(w.min)}, done in this order.</p></div></div>
 <div class="summary"><span>${w.steps.length+1} steps</span><span>${esc(w.min)}</span><span>No heavy stretching holds</span></div>
 `;
-  h+=w.steps.map((s,i)=>`<article class="ex wu" data-title="${esc(s.n)}"><div class="ph"><div><img src="images/wu/${s.i}_0.jpg" alt="${esc(s.n)}, start" loading="lazy"><span>Start</span></div><div><img src="images/wu/${s.i}_1.jpg" alt="${esc(s.n)}, finish" loading="lazy"><span>Finish</span></div></div><div class="exb"><div class="exh"><span class="num">${i+1}</span><div><h2>${esc(s.n)}</h2><div class="dose">${esc(s.dose)}</div></div></div><p class="how">${esc(s.how)}</p><p class="tip">${esc(s.why)}</p></div></article>`).join("");
+  h+=w.steps.map((s,i)=>`<article class="ex wu" data-title="${esc(s.n)}"><div class="ph"><div><img src="images/wu/${s.i}_0.jpg" alt="${esc(s.n)}, start" loading="lazy"><span>Start</span></div><div><img src="images/wu/${s.i}_1.jpg" alt="${esc(s.n)}, finish" loading="lazy"><span>Finish</span></div></div><div class="exb"><div class="exh"><span class="num">${i+1}</span><div class="exn"><h2>${esc(s.n)}</h2><div class="dose">${esc(s.dose)}</div></div>${ytBtn(s.n+" warm up how to")}</div><p class="how">${esc(s.how)}</p><p class="tip">${esc(s.why)}</p></div></article>`).join("");
   h+=`<div class="wustep plain"><span class="num">${w.steps.length+1}</span><div><h2 class="cond">Ramp-up sets</h2><p>Go to your first exercise (${esc(w.first)}) and do the warm-up sets listed on its card, then start your working sets.</p><p class="why">Light sets with few reps prepare you for the heavy weight without tiring you.</p></div></div>
 <p class="note" style="margin-top:14px">Keep these moving and light; save long stretching holds for after your session, since holding stretches for a long time right before lifting can slightly reduce strength.</p>`;
   main.innerHTML=h;
