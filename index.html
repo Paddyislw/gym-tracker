@@ -151,6 +151,15 @@ textarea{width:100%;min-height:120px;border:1.5px solid var(--lav2);border-radiu
 .ytb:hover{background:#fff1ef}
 .ytb:focus-visible{outline:2px solid #a998ea;outline-offset:2px}
 @media(max-width:420px){.ytb span{display:none}.ytb{padding:0 10px}}
+.goal{border:1.5px dashed #b9a9f0;background:#faf8ff;border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.goal .lbl{font-size:13px;font-weight:700;color:#6d5bc9}
+.goal p{margin:0;font-size:15px}
+.goal .up{color:var(--ok);font-weight:700}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.g{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--faint);color:var(--soft);white-space:nowrap}
+.g b{font-weight:700;margin-right:5px;color:var(--ink)}
+.g.part{background:var(--butter);color:var(--ink)}
+.g.hit{background:var(--mint);color:var(--ok)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:10px 16px;font-weight:600;z-index:30;display:none}
 .toast.show{display:block}
 </style>
@@ -222,8 +231,8 @@ const I=(k,s,lo,hi,w,inc,ty,wu,rir,rest,o={})=>Object.assign({k,s,lo,hi,w,inc,ty
 const PLAN=[
 {id:1,d:"Monday",t:"Pull A",sub:"Back + biceps",items:[
  I("assist",3,6,10,75,5,"help","1 set x 5 at 85 kg help","2","2-3 min",{tip:"Full hang at the bottom, chin over the bar at the top."}),
- I("pulldown",3,8,12,50,5,"kg","1 set x 10 at 35 kg","1-2","2 min",{swap:"Machine busy? Plate-loaded pulldown, 20 kg per side."}),
  I("bor",3,8,10,55,5,"bar","Empty bar x 10, then 40 kg x 6","2","2-3 min",{tip:"Keep the same torso angle on every rep."}),
+ I("pulldown",3,8,12,50,5,"kg","1 set x 10 at 35 kg","1-2","2 min",{swap:"Machine busy? Plate-loaded pulldown, 20 kg per side."}),
  I("sapd",2,10,12,null,5,"kg","None","1-2","60-90 s",{per:"per arm",tip:"Single handle, palm facing in. Pull your elbow straight down, tight to your side, until your hand reaches your chest. First exercise to cut on a short day.",swap:"Busy? Iso-lateral pulldown, 20 kg per side."}),
  I("preach",4,10,12,null,5,"kg","None","0-1","90 s"),
  I("hammer",2,10,12,10,2.5,"db","None","1","90 s")]},
@@ -367,6 +376,21 @@ function histHTML(day,it){
     sp=`<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="var(--hi)" stroke-width="3" vector-effect="non-scaling-stroke" points="${pts.map((v,i)=>`${i*sx},${sy(v)}`).join(" ")}"/></svg>`}
   return sp+ds.slice(0,20).map(d=>{const e=DB.log[d][tk];const reps=e.r.slice(0,it.s).filter(x=>+x>0).join(", ");const ws=[...new Set(e.w.slice(0,it.s).filter(x=>+x>0))].join("/");return `<div class="hrow"><span>${nice(d)}</span><span>${ws?esc(ws)+" "+UNIT[it.ty]+" x ":""}${esc(reps)}</span></div>`}).join("");
 }
+function goalHTML(it,tw,e){
+  const unit=it.u=="s"?" s":it.u=="m"?" m":" reps";
+  const r=e.r.slice(0,it.s).map(x=>+x||0);
+  const pills=Array.from({length:it.s},(_,i)=>{const v=r[i];const c=v>=it.hi?"g hit":v>0?"g part":"g";return `<span class="${c}"><b>Set ${i+1}</b>${v>0?v+" / ":""}${it.hi}${unit}</span>`}).join("");
+  const hasW=it.ty!="bw"&&it.ty!="time";
+  let next="";
+  if(hasW&&tw!=null){
+    const nw=it.ty=="help"?Math.max(0,tw-it.inc):tw+it.inc;
+    next=it.ty=="help"?(nw==0?"then try your first unassisted rep":`then next time use ${fmt(nw)} kg help`):`then next time use ${fmt(nw)} ${UNIT[it.ty]}`;
+  }else if(hasW)next="once you've picked your weight, the next step appears here";
+  else next="then "+it.next.charAt(0).toLowerCase()+it.next.slice(1).replace(/\.$/,"");
+  const at=hasW&&tw!=null?` at <b>${fmt(tw)} ${UNIT[it.ty]}</b>`:"";
+  const done=r.filter(v=>v>=it.hi).length;
+  return `<div class="goal" data-goal><span class="lbl">To move up</span><p>Hit <b>${it.hi}${unit}</b> on all ${it.s} sets${at}, ${esc(next)}.</p><div class="pills">${pills}</div>${done==it.s?'<p class="up">Done! You move up next session.</p>':""}</div>`;
+}
 function exCard(day,it,n){
   const x=EX[it.k],tk=track(day,it),e=(DB.log[view.date]&&DB.log[view.date][tk])||{w:[],r:[]};
   const t=target(day,it,view.date),tw=t.w;
@@ -387,6 +411,7 @@ function exCard(day,it,n){
 <div class="exh"><span class="num">${n}</span><div class="exn"><h2>${esc(x.n)}</h2>${x.a?`<div class="alias">Your name: ${esc(x.a)}</div>`:""}</div>${ytBtn(YQ[it.k]||x.n+" proper form",it.k)}</div>
 ${x.cap?`<p class="cap">${esc(x.cap)}</p>`:""}
 <div class="target"><span class="lbl">Today's target</span><span class="big">${esc(big)}</span><span class="why">${esc(why)}</span></div>
+${goalHTML(it,tw,e)}
 <dl class="facts"><dt>Warm-up</dt><dd>${esc(it.wu)}</dd><dt>Effort</dt><dd>Stop with ${esc(it.rir)} reps left</dd><dt>Rest</dt><dd>${esc(it.rest)}</dd></dl>
 <table class="sets"><thead><tr><th></th>${hasW?`<th>Weight</th>`:""}<th>${it.u=="s"?"Seconds":it.u=="m"?"Metres":"Reps"}</th><th></th></tr></thead><tbody>${Array.from({length:it.s},(_,i)=>setRow(day,it,i,e,tw)).join("")}</tbody></table>
 ${res}
@@ -428,6 +453,7 @@ main.addEventListener("input",e=>{
 main.addEventListener("change",e=>{if(e.target.id=="date"&&e.target.value){view.date=e.target.value>today?today:e.target.value;render()}
 });
 function refreshCard(card,day,it){
+  {const tk0=card.dataset.tk,e0=(DB.log[view.date]&&DB.log[view.date][tk0])||{w:[],r:[]};const g=card.querySelector("[data-goal]");if(g)g.outerHTML=goalHTML(it,target(day,it,view.date).w,e0);}
   const tk=card.dataset.tk,e=(DB.log[view.date]&&DB.log[view.date][tk])||{w:[],r:[]};
   card.querySelector("[data-res]").innerHTML=resHTML(day,it,e,target(day,it,view.date));
   card.querySelectorAll("tbody tr").forEach((tr,i)=>{tr.lastElementChild.innerHTML=markHTML(it,e.r[i])});
