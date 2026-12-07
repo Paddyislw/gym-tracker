@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { View } from "./lib/types.ts";
-import { findDay, plan } from "./lib/plan.ts";
+import { findDay, getPlan } from "./lib/plan.ts";
 import { today } from "./lib/dates.ts";
 import { getEpoch, setToast, useDataVersion } from "./lib/store.ts";
 import { Sidebar } from "./components/Sidebar.tsx";
@@ -9,17 +9,23 @@ import { DayView } from "./views/DayView.tsx";
 import { WarmUpView } from "./views/WarmUpView.tsx";
 import { BodyWeightView } from "./views/BodyWeightView.tsx";
 import { BackupView } from "./views/BackupView.tsx";
+import { SettingsView } from "./views/SettingsView.tsx";
+import { LeaderboardView } from "./views/LeaderboardView.tsx";
+import { useAccountState } from "./lib/account.ts";
 
 function titleFor(view: View): string {
   if (view === "bw") return "Body weight";
   if (view === "data") return "Backup";
-  if (typeof view == "string") return plan.warmups[view.slice(3)].t;
+  if (view === "board") return "Leaderboard";
+  if (view === "settings") return "Settings";
+  if (typeof view == "string") return getPlan().warmups[view.slice(3)].t;
   const d = findDay(view);
   return `${d.d.slice(0, 3)}: ${d.t}`;
 }
 
 export function App() {
   useDataVersion();
+  const account = useAccountState();
   const [view, setView] = useState<View>(new Date().getDay());
   const [date, setDate] = useState(today);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -55,6 +61,8 @@ export function App() {
   let content;
   if (view === "bw") content = <BodyWeightView />;
   else if (view === "data") content = <BackupView />;
+  else if (view === "settings") content = <SettingsView />;
+  else if (view === "board") content = <LeaderboardView goSettings={() => go("settings")} />;
   else if (typeof view == "string") content = <WarmUpView wkey={view.slice(3)} onPhoto={onPhoto} />;
   else
     content = (
@@ -94,7 +102,7 @@ export function App() {
             </button>
             <span id="toptitle">{titleFor(view)}</span>
           </header>
-          <main id="main" key={`${nav}|${getEpoch()}`}>
+          <main id="main" key={`${nav}|${getEpoch()}|${account.profile?.plan_id ?? ""}`}>
             {content}
           </main>
         </div>

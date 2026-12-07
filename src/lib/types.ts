@@ -27,6 +27,8 @@ export interface Day {
   sub: string;
   warmup: string | null;
   items: Item[];
+  /** "slug/" for plans other than Paddy Workout V1, so their logs stay separate */
+  tkPrefix?: string;
 }
 
 export interface Exercise {
@@ -82,4 +84,4 @@ export interface Data {
   [extra: string]: unknown;
 }
 
-export type View = number | "bw" | "data" | `wu-${string}`;
+export type View = number | "bw" | "data" | "board" | "settings" | `wu-${string}`;

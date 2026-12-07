@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { getDB, replace, toast } from "../lib/store.ts";
+import { currentUser, getDB, replace, toast } from "../lib/store.ts";
 import { today } from "../lib/dates.ts";
 
 export function BackupView() {
@@ -54,7 +54,7 @@ export function BackupView() {
       <div className="dayhead">
         <div>
           <h1>Backup and restore</h1>
-          <p>Your log lives only on this phone. Back it up every few weeks.</p>
+          <p>{currentUser() ? "Your log is saved to your account and on this phone. A backup file is an extra copy." : "Your log lives only on this phone. Back it up every few weeks."}</p>
         </div>
       </div>
       <div className="panel">
@@ -72,7 +72,7 @@ export function BackupView() {
       <div className="panel">
         <h2>Restore</h2>
         <p className="note">
-          Choose a backup file, or paste backup text, then tap Restore. This replaces what is on this device.
+          {currentUser() ? "Choose a backup file, or paste backup text, then tap Restore. This replaces your log, on this device and in your account." : "Choose a backup file, or paste backup text, then tap Restore. This replaces what is on this device."}
         </p>
         <input
           type="file"

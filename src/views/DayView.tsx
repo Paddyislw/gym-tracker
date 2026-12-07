@@ -1,4 +1,4 @@
-import { findDay, plan } from "../lib/plan.ts";
+import { findDay, getPlan } from "../lib/plan.ts";
 import { today } from "../lib/dates.ts";
 import { ExerciseCard } from "./ExerciseCard.tsx";
 
@@ -42,15 +42,15 @@ export function DayView({
     </div>
   );
   if (!day.items.length) {
-    const next = findDay(plan.order[0]);
+    const next = findDay(getPlan().order[0]);
     return (
       <>
         {head}
         <div className="rest">
           <h2 className="cond" style={{ fontSize: 28, margin: "0 0 8px" }}>
-            {plan.text.restTitle}
+            {getPlan().text.restTitle}
           </h2>
-          <p>{plan.text.rest}</p>
+          <p>{getPlan().text.rest}</p>
           <p className="note">
             Next session: {next.d}, {next.t}.
           </p>
@@ -59,7 +59,7 @@ export function DayView({
     );
   }
   const sets = day.items.reduce((a, b) => a + b.s, 0);
-  const wu = day.warmup ? plan.warmups[day.warmup] : null;
+  const wu = day.warmup ? getPlan().warmups[day.warmup] : null;
   return (
     <>
       {head}
@@ -71,13 +71,13 @@ export function DayView({
         ) : null}
         <span>{day.items.length} exercises</span>
         <span>{sets} working sets</span>
-        <span>{plan.text.cardio}</span>
+        <span>{getPlan().text.cardio}</span>
       </div>
       {day.items.map((it, i) => (
         <ExerciseCard key={`${date}|${day.id}|${i}`} day={day} it={it} n={i + 1} date={date} onPhoto={onPhoto} />
       ))}
       <div className="end">
-        <b>Finish:</b> {plan.text.finish} Everything you typed is already saved.
+        <b>Finish:</b> {getPlan().text.finish} Everything you typed is already saved.
       </div>
     </>
   );

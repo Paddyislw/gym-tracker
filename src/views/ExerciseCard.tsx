@@ -2,8 +2,8 @@ import { useRef, type FormEvent, type ReactNode } from "react";
 import type { Day, Entry, Item } from "../lib/types.ts";
 import { UNIT, entries, judge, latestBW, target, track, type Target } from "../lib/progression.ts";
 import { fmt, nice } from "../lib/dates.ts";
-import { getDB, save } from "../lib/store.ts";
-import { plan } from "../lib/plan.ts";
+import { currentUser, getDB, save } from "../lib/store.ts";
+import { getPlan } from "../lib/plan.ts";
 import { YouTubeButton } from "../components/YouTubeButton.tsx";
 
 const unitOf = (it: Item) => (it.u == "s" ? " s" : it.u == "m" ? " m" : " reps");
@@ -206,7 +206,7 @@ export function ExerciseCard({
 }) {
   const DB = getDB();
   const card = useRef<HTMLElement>(null);
-  const x = plan.exercises[it.k],
+  const x = getPlan().exercises[it.k],
     tk = track(day, it),
     e = DB.log[date]?.[tk] || { w: [], r: [] };
   const t = target(DB, day, it, date),
@@ -221,7 +221,9 @@ export function ExerciseCard({
     else if (t.from)
       why = t.j && t.j.top ? `Up from last time (${nice(t.from)}): you passed it.` : `Same as last time (${nice(t.from)}).`;
     else why = "Starting weight from your plan.";
-    if (it.ty == "help" && tw != null) why += ` You lift ${fmt(latestBW(DB) - tw)} kg of your body weight.`;
+    // net load needs a body weight; signed-in accounts without one skip it
+    if (it.ty == "help" && tw != null && (!currentUser() || Object.keys(DB.bw).length))
+      why += ` You lift ${fmt(latestBW(DB) - tw)} kg of your body weight.`;
     if (it.ty == "bar" && tw != null && tw > 20) why += ` Plates: ${fmt((tw - 20) / 2)} kg each side.`;
   }
   const unitR = it.u == "s" ? "sec" : it.u == "m" ? "m" : "reps";
@@ -251,7 +253,7 @@ export function ExerciseCard({
     if (!e2.r.some(x => (x as number) > 0) && !e2.w.some(x => x != null && x !== target(DB, day, it, date).w))
       delete DB.log[date][tk];
     if (DB.log[date] && !Object.keys(DB.log[date]).length) delete DB.log[date];
-    save();
+    save(false, [`log|${date}|${tk}`]);
   };
 
   return (

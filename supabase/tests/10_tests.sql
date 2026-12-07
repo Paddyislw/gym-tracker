@@ -77,6 +77,14 @@ select t_fails($$insert into public.plans (slug, name, data) values ('x', 'x', '
 insert into public.workout_logs (date, plan_id, day_id, ex_key, sets, spec)
 values ('2026-12-06', (select id from public.plans limit 1), 0, 'walk', '{"w":[],"r":[]}', '{"s":0}');
 select t_ok((select user_id from public.workout_logs where ex_key = 'walk') = auth.uid(), 'user_id defaults to me');
+-- last write wins: an older edit does not overwrite a newer one
+update public.workout_logs set sets = '{"w":[],"r":[1]}', client_updated_at = '2030-01-01' where ex_key = 'walk';
+update public.workout_logs set sets = '{"w":[],"r":[2]}', client_updated_at = '2029-01-01' where ex_key = 'walk';
+select t_ok((select sets->'r'->>0 from public.workout_logs where ex_key = 'walk') = '1', 'older edit is skipped');
+insert into public.workout_logs (date, plan_id, day_id, ex_key, sets, spec, client_updated_at)
+values ('2026-12-06', (select id from public.plans limit 1), 0, 'walk', '{"w":[],"r":[3]}', '{"s":0}', '2031-01-01')
+on conflict (user_id, date, plan_id, day_id, ex_key) do update set sets = excluded.sets, client_updated_at = excluded.client_updated_at;
+select t_ok((select sets->'r'->>0 from public.workout_logs where ex_key = 'walk') = '3', 'newer upsert applies');
 reset role;
 delete from public.workout_logs where ex_key = 'walk';
 

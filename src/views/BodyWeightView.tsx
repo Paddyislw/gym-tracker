@@ -22,7 +22,7 @@ export function BodyWeightView() {
       v = +vRef.current!.value;
     if (d && v > 0) {
       DB.bw[d] = v;
-      save(true);
+      save(true, [`bw|${d}`]);
       toast("Saved");
     }
   };
@@ -73,7 +73,7 @@ export function BodyWeightView() {
                   style={{ minHeight: 32, padding: "0 10px", marginLeft: 8 }}
                   onClick={() => {
                     delete DB.bw[k];
-                    save(true);
+                    save(true, [`bw|${k}`]);
                   }}
                 >
                   Delete

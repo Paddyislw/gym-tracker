@@ -53,7 +53,7 @@ create index workout_logs_date on public.workout_logs (date);
 create table public.body_weights (
   user_id           uuid not null default auth.uid() references auth.users (id) on delete cascade,
   date              date not null,
-  kg                numeric(5, 2) not null check (kg > 0 and kg < 500),
+  kg                numeric(5, 2) check (deleted or (kg > 0 and kg < 500)),
   deleted           boolean not null default false,
   client_updated_at timestamptz not null default now(),
   updated_at        timestamptz not null default now(),
@@ -83,3 +83,20 @@ create trigger workout_logs_touch before insert or update on public.workout_logs
   for each row execute function private.touch_updated_at();
 create trigger body_weights_touch before insert or update on public.body_weights
   for each row execute function private.touch_updated_at();
+
+-- Last write wins across devices: an update carrying an older edit time than
+-- the stored row is skipped, so a phone that was offline cannot overwrite a
+-- newer change made on another device.
+create or replace function private.keep_newer() returns trigger
+language plpgsql as $$
+begin
+  if new.client_updated_at < old.client_updated_at then
+    return null;
+  end if;
+  return new;
+end $$;
+
+create trigger workout_logs_newer before update on public.workout_logs
+  for each row execute function private.keep_newer();
+create trigger body_weights_newer before update on public.body_weights
+  for each row execute function private.keep_newer();

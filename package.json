@@ -8,9 +8,11 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "node --test tests/*.test.mjs",
+    "test:db": "sh supabase/tests/run.sh",
     "check-plan": "node scripts/check-plan.mjs scripts/fixtures/legacy-index.html src/plans/paddy-v1.json public/images"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

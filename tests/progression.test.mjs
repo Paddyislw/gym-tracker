@@ -77,3 +77,19 @@ test("plan items are the original PLAN items", () => {
     assert.deepEqual(rest, JSON.parse(JSON.stringify(it)));
   }));
 });
+
+test("another plan keeps its own history and starts from the last weight used", () => {
+  const DB = { log: { "2026-12-01": { "2:bench": { w: [62.5, 62.5, 62.5], r: [8, 7, 7] } } }, bw: {} };
+  const day = { ...plan.days.find(d => d.id === 2), tkPrefix: "other-v1/" };
+  const bench = day.items.find(i => i.k === "bench");
+  assert.equal(P.track(day, bench), "other-v1/2:bench");
+  assert.deepEqual(P.target(DB, day, bench, "2026-12-04"), { w: 62.5, from: null });
+  // once logged in the new plan, its own history is used
+  DB.log["2026-12-04"] = { "other-v1/2:bench": { w: [62.5, 62.5, 62.5], r: [8, 8, 8] } };
+  assert.equal(P.target(DB, day, bench, "2026-12-08").w, 67.5);
+  // Paddy Workout V1 itself is untouched by the other plan's log
+  const v1 = plan.days.find(d => d.id === 2);
+  assert.equal(P.target(DB, v1, bench, "2026-12-08").w, 62.5);
+  assert.equal(P.weekDone(DB, v1, "2026-12-04"), true);
+  assert.equal(P.weekDone(DB, day, "2026-12-01"), false);
+});

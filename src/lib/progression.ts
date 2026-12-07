@@ -6,7 +6,7 @@ import { fmt, parse, ymd } from "./dates.ts";
 
 export const UNIT: Record<string, string> = { kg: "kg", bar: "kg", db: "kg", help: "kg help", bw: "", time: "" };
 
-export const track = (day: Day, it: Item) => day.id + ":" + it.k;
+export const track = (day: Day, it: Item) => (day.tkPrefix ?? "") + day.id + ":" + it.k;
 
 export function entries(DB: Data, tk: string): string[] {
   return Object.keys(DB.log)
@@ -61,10 +61,33 @@ export interface Target {
 export function target(DB: Data, day: Day, it: Item, date: string): Target {
   const tk = track(day, it),
     prev = entries(DB, tk).filter(d => d < date);
-  if (!prev.length) return { w: it.w, from: null };
+  if (!prev.length) {
+    // A plan other than Paddy Workout V1 with no history for this exercise yet:
+    // start from the weight last used for the same exercise in any plan, so
+    // switching plans doesn't reset your weights.
+    if (day.tkPrefix && it.ty != "bw" && it.ty != "time") {
+      const w = lastWeightAnyPlan(DB, it.k, date);
+      if (w != null) return { w, from: null };
+    }
+    return { w: it.w, from: null };
+  }
   const last = prev[prev.length - 1],
     j = judge(it, DB.log[last][tk]);
   return { w: j.next ?? j.w ?? it.w, from: last, j };
+}
+
+function lastWeightAnyPlan(DB: Data, k: string, date: string): number | null {
+  const dates = Object.keys(DB.log)
+    .filter(d => d < date)
+    .sort()
+    .reverse();
+  for (const d of dates)
+    for (const [tk, e] of Object.entries(DB.log[d])) {
+      if (!tk.endsWith(":" + k) || !e.r.some(x => (x as number) > 0)) continue;
+      const ws = e.w.map(x => +(x as number)).filter(x => x > 0);
+      if (ws.length) return Math.min(...ws);
+    }
+  return null;
 }
 
 export function latestBW(DB: Data): number {
@@ -86,6 +109,8 @@ export function weekDone(DB: Data, day: Day, date: string): boolean {
       d >= s &&
       d <= en &&
       parse(d).getDay() == day.id &&
-      Object.keys(DB.log[d]).some(k => k.startsWith(day.id + ":") && DB.log[d][k].r.some(x => (x as number) > 0)),
+      Object.keys(DB.log[d]).some(
+        k => k.startsWith((day.tkPrefix ?? "") + day.id + ":") && DB.log[d][k].r.some(x => (x as number) > 0),
+      ),
   );
 }

@@ -1,8 +1,8 @@
-import { plan } from "../lib/plan.ts";
+import { getPlan } from "../lib/plan.ts";
 import { YouTubeButton } from "../components/YouTubeButton.tsx";
 
 export function WarmUpView({ wkey, onPhoto }: { wkey: string; onPhoto: (base: string, title: string, j: number) => void }) {
-  const w = plan.warmups[wkey];
+  const w = getPlan().warmups[wkey];
   return (
     <>
       <div className="dayhead">
