@@ -12,6 +12,10 @@ import { BackupView } from "./views/BackupView.tsx";
 import { SettingsView } from "./views/SettingsView.tsx";
 import { LeaderboardView } from "./views/LeaderboardView.tsx";
 import { useAccountState } from "./lib/account.ts";
+import { cloudEnabled } from "./lib/config.ts";
+import { previewChosen, setPreview } from "./lib/mode.ts";
+import { Welcome } from "./views/Welcome.tsx";
+import { ImportBanner, InstallBanner, PreviewBar } from "./components/Banners.tsx";
 
 function titleFor(view: View): string {
   if (view === "bw") return "Body weight";
@@ -31,6 +35,7 @@ export function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [nav, setNav] = useState(0);
+  const [preview, setPreviewState] = useState(previewChosen);
 
   /* toast */
   const [toastText, setToastText] = useState("");
@@ -57,6 +62,28 @@ export function App() {
   }, []);
 
   const onPhoto = useCallback((base: string, title: string, j: number) => setPhoto({ base, title, j }), []);
+
+  // With Supabase connected, signing in comes first; "Look around first" opens a read-only preview.
+  if (cloudEnabled && !account.uid && !preview)
+    return (
+      <>
+        <Welcome
+          onPreview={() => {
+            setPreview(true);
+            setPreviewState(true);
+            go(new Date().getDay());
+          }}
+        />
+        <div className={"toast" + (toastOn ? " show" : "")} id="toast" role="status">
+          {toastText}
+        </div>
+        <InstallBanner />
+      </>
+    );
+  const leavePreview = () => {
+    setPreview(false);
+    setPreviewState(false);
+  };
 
   let content;
   if (view === "bw") content = <BodyWeightView />;
@@ -103,6 +130,8 @@ export function App() {
             <span id="toptitle">{titleFor(view)}</span>
           </header>
           <main id="main" key={`${nav}|${getEpoch()}|${account.profile?.plan_id ?? ""}`}>
+            {cloudEnabled && !account.uid ? <PreviewBar onSignIn={leavePreview} /> : null}
+            {account.uid ? <ImportBanner uid={account.uid} /> : null}
             {content}
           </main>
         </div>
@@ -111,6 +140,7 @@ export function App() {
         {toastText}
       </div>
       <Lightbox photo={photo} setPhoto={setPhoto} />
+      {cloudEnabled ? <InstallBanner /> : null}
     </>
   );
 }

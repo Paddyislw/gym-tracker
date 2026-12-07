@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { currentUser, getDB, replace, toast } from "../lib/store.ts";
+import { isReadOnly } from "../lib/mode.ts";
 import { today } from "../lib/dates.ts";
 
 export function BackupView() {
@@ -69,6 +70,7 @@ export function BackupView() {
           </button>
         </div>
       </div>
+      {isReadOnly() ? null : (
       <div className="panel">
         <h2>Restore</h2>
         <p className="note">
@@ -97,6 +99,7 @@ export function BackupView() {
           </button>
         </div>
       </div>
+      )}
     </>
   );
 }

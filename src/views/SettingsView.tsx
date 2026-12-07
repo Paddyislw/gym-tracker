@@ -15,7 +15,7 @@ function ago(t: number | null) {
   return new Date(t).toLocaleDateString();
 }
 
-function SignInPanel() {
+export function SignInPanel() {
   const [mode, setMode] = useState<"in" | "up">("in");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");

@@ -3,6 +3,7 @@ import type { Day, Entry, Item } from "../lib/types.ts";
 import { UNIT, entries, judge, latestBW, target, track, type Target } from "../lib/progression.ts";
 import { fmt, nice } from "../lib/dates.ts";
 import { currentUser, getDB, save } from "../lib/store.ts";
+import { isReadOnly } from "../lib/mode.ts";
 import { getPlan } from "../lib/plan.ts";
 import { YouTubeButton } from "../components/YouTubeButton.tsx";
 
@@ -231,7 +232,7 @@ export function ExerciseCard({
   /* logging: same rules as the original input handler */
   const onInput = (ev: FormEvent<HTMLElement>) => {
     const inp = ev.target as HTMLInputElement;
-    if (!inp.dataset || !inp.dataset.f || !card.current) return;
+    if (!inp.dataset || !inp.dataset.f || !card.current || isReadOnly()) return;
     const DB = getDB();
     DB.log[date] = DB.log[date] || {};
     const e2 = (DB.log[date][tk] = DB.log[date][tk] || { w: [], r: [] });
@@ -319,6 +320,7 @@ export function ExerciseCard({
                       min="0"
                       data-f="w"
                       data-i={i}
+                      readOnly={isReadOnly()}
                       defaultValue={String(e.w[i] ?? tw ?? "")}
                       aria-label={`Set ${i + 1} weight`}
                     />
@@ -332,6 +334,7 @@ export function ExerciseCard({
                     min="0"
                     data-f="r"
                     data-i={i}
+                    readOnly={isReadOnly()}
                     defaultValue={String(e.r[i] ?? "")}
                     placeholder={`${it.lo}-${it.hi}`}
                     aria-label={`Set ${i + 1} ${unitR}`}

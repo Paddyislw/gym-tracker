@@ -1,12 +1,14 @@
 import { useRef } from "react";
 import { getDB, save, toast } from "../lib/store.ts";
 import { fmt, nice, today } from "../lib/dates.ts";
+import { isReadOnly } from "../lib/mode.ts";
 
 export function BodyWeightView() {
   const DB = getDB();
   const dRef = useRef<HTMLInputElement>(null),
     vRef = useRef<HTMLInputElement>(null);
   const ks = Object.keys(DB.bw).sort().reverse();
+  const ro = isReadOnly();
   let trend = null;
   if (ks.length > 1) {
     const a = DB.bw[ks[0]],
@@ -34,6 +36,11 @@ export function BodyWeightView() {
           <p>Weigh in the morning, a few times a week. Watch the weekly average, not single days.</p>
         </div>
       </div>
+      {ro ? (
+        <div className="panel">
+          <p className="note">Sign in to record your body weight.</p>
+        </div>
+      ) : (
       <div className="panel">
         <div className="row">
           <label>
@@ -58,6 +65,7 @@ export function BodyWeightView() {
         <p className="note">Used for your pull-up net load. Your target is about 0.5 to 1.0 kg down per week.</p>
         {trend}
       </div>
+      )}
       <div className="panel">
         <h2>Entries</h2>
         {ks.length ? (
@@ -66,7 +74,7 @@ export function BodyWeightView() {
               <span>{nice(k)}</span>
               <span>
                 {fmt(DB.bw[k])} kg{" "}
-                <button
+                {ro ? null : <button
                   type="button"
                   className="btn alt"
                   data-del={k}
@@ -77,7 +85,7 @@ export function BodyWeightView() {
                   }}
                 >
                   Delete
-                </button>
+                </button>}
               </span>
             </div>
           ))

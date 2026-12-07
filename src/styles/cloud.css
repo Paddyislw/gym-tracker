@@ -9,3 +9,17 @@
 .board-tabs{justify-content:flex-start;margin:0 0 14px}
 .panel .row input[type=text],.panel .row input[type=password]{width:10em}
 @media(max-width:520px){.board{font-size:14px}.board th,.board td{padding-right:5px}}
+.welcome{max-width:640px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 16px 300px;display:flex;flex-direction:column;gap:14px}
+.welcome .brand{border-bottom:0;padding:4px 0 0;margin:0}
+.preview-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:var(--butter);border-radius:14px;padding:10px 14px;margin-bottom:16px;font-size:15px}
+.preview-bar .btn{min-height:40px}
+.sets input[readonly]{background:var(--faint);color:var(--soft)}
+.install{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:35;background:var(--card);border:1.5px solid var(--lav2);border-radius:18px;box-shadow:0 8px 30px rgba(46,42,61,.18);padding:14px;display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;max-width:560px;margin:0 auto}
+.install img{border-radius:10px;flex:none}
+.install-text{flex:1;min-width:200px;display:flex;flex-direction:column;gap:2px;font-size:15px}
+.install-text span{color:var(--soft);font-size:14px}
+.install-text ol{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.install-actions{display:flex;gap:8px;margin-left:auto}
+.install-arrow{position:absolute;left:50%;bottom:-30px;transform:translateX(-50%);font-size:28px;color:var(--hi);animation:nudge 1.2s ease-in-out infinite}
+@keyframes nudge{50%{transform:translate(-50%,6px)}}
+@media(min-width:821px){.install{left:auto;right:24px}.install-arrow{display:none}}
