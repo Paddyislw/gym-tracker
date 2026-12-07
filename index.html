@@ -217,19 +217,17 @@ const PLAN=[
  I("latm",3,12,15,30,5,"kg","None","0-1","60-90 s"),
  I("push",2,10,12,40,5,"kg","None","1","90 s"),
  I("ohtri",3,10,12,40,5,"kg","None","1","90 s")]},
-{id:3,d:"Wednesday",t:"Legs A",sub:"Squat + core",items:[
- I("squat",3,6,8,90,5,"bar","Empty bar x 10, 50 kg x 5, 70 kg x 3, 80 kg x 1","2","3-4 min",{tip:"Go as deep as you can without pain, same depth every rep."}),
- I("rdl",2,8,10,60,5,"bar","1 set x 8 at 40 kg","2-3","2-3 min",{tip:"Hips back, slight knee bend, bar close to your legs."}),
- I("legp",2,10,12,null,10,"kg","None after squats","1-2","2 min"),
- I("legx",3,10,15,70,5,"kg","None","0-1","90 s"),
- I("legc",3,10,15,40,5,"kg","None","0-1","90 s"),
- I("calf",3,12,15,null,5,"kg","None","0-1","60-90 s",{tip:"Pause 1 second at the bottom stretch."}),
- I("pallof",3,10,12,null,5,"kg","None","1-2","60 s",{per:"per side",tip:"Hold 2 seconds with arms straight; don't let the cable twist you."}),
- I("crunch",3,10,15,null,5,"kg","None","1-2","60 s"),
- I("side",2,20,40,null,5,"time","None","1-2","60 s",{u:"s",per:"per side",next:"Knees, then feet, then lift the top leg."})]},
+{id:3,d:"Wednesday",t:"Legs A",sub:"Deadlift + core",items:[
+ I("dead",3,3,5,105,5,"bar","60 kg x 5, 80 kg x 3, 95 kg x 1","2-3","3-4 min",{tip:"Bar over mid-foot, brace before every rep."}),
+ I("legp",3,10,12,null,10,"kg","1 lighter set x 10","1-2","2 min"),
+ I("legc",3,10,12,40,5,"kg","None","0-1","90 s"),
+ I("calf",3,12,15,null,5,"kg","None","0-1","60-90 s"),
+ I("hang",3,8,15,null,0,"bw","None","1-2","60 s",{next:"Slower lowering, then straight-leg raises."}),
+ I("plank",3,20,40,null,5,"time","None","1-2","60 s",{u:"s",next:"Make it harder (RKC plank), not longer."}),
+ I("carry",2,20,30,20,2.5,"db","None","1-2","60 s",{u:"m",per:"per side",tip:"Walk tall; don't lean toward the weight."})]},
 {id:4,d:"Thursday",t:"Pull B",sub:"Back, rear delts, biceps",items:[
  I("assist",3,6,10,75,5,"help","1 set x 5 at 85 kg help","2","2-3 min",{tip:"Lower yourself slowly, 3 seconds on the way down."}),
- I("tbar",3,8,12,40,5,"kg","1 set x 10 at 20 kg","2","2-3 min",{tip:"Brace your core, flat back, chest up; pull the plates toward your lower chest. Stop with 2 reps left to spare your lower back for Saturday deadlifts.",swap:"Lower back tired? Seated row machine at 50 kg instead."}),
+ I("tbar",3,8,12,40,5,"kg","1 set x 10 at 20 kg","2","2-3 min",{tip:"Brace your core, flat back, chest up; pull the plates toward your lower chest. You deadlifted yesterday, so stop with 2 reps left and keep your back flat.",swap:"Lower back tired? Seated row machine at 50 kg instead."}),
  I("cgpd",3,8,12,45,5,"kg","None after pull-ups","1-2","2 min"),
  I("rpec",3,12,15,30,5,"kg","None","0-1","60-90 s"),
  I("icurl",4,10,12,7.5,2.5,"db","None","0-1","90 s",{tip:"Arms hang behind you; don't swing."}),
@@ -242,14 +240,16 @@ const PLAN=[
  I("rpec",2,12,15,30,5,"kg","None","0-1","60-90 s"),
  I("push",2,10,12,40,5,"kg","None","1","90 s"),
  I("ohtri",3,10,12,40,5,"kg","None","1","90 s")]},
-{id:6,d:"Saturday",t:"Legs B",sub:"Deadlift + core",items:[
- I("dead",3,3,5,105,5,"bar","60 kg x 5, 80 kg x 3, 95 kg x 1","2-3","3-4 min",{tip:"Bar over mid-foot, brace before every rep."}),
- I("legp",3,10,12,null,10,"kg","1 lighter set x 10","1-2","2 min"),
- I("legc",3,10,12,40,5,"kg","None","0-1","90 s"),
- I("calf",3,12,15,null,5,"kg","None","0-1","60-90 s"),
- I("hang",3,8,15,null,0,"bw","None","1-2","60 s",{next:"Slower lowering, then straight-leg raises."}),
- I("plank",3,20,40,null,5,"time","None","1-2","60 s",{u:"s",next:"Make it harder (RKC plank), not longer."}),
- I("carry",2,20,30,20,2.5,"db","None","1-2","60 s",{u:"m",per:"per side",tip:"Walk tall; don't lean toward the weight."})]},
+{id:6,d:"Saturday",t:"Legs B",sub:"Squat + core",items:[
+ I("squat",3,6,8,90,5,"bar","Empty bar x 10, 50 kg x 5, 70 kg x 3, 80 kg x 1","2","3-4 min",{tip:"Go as deep as you can without pain, same depth every rep."}),
+ I("rdl",2,8,10,60,5,"bar","1 set x 8 at 40 kg","2-3","2-3 min",{tip:"Hips back, slight knee bend, bar close to your legs."}),
+ I("legp",2,10,12,null,10,"kg","None after squats","1-2","2 min"),
+ I("legx",3,10,15,70,5,"kg","None","0-1","90 s"),
+ I("legc",3,10,15,40,5,"kg","None","0-1","90 s"),
+ I("calf",3,12,15,null,5,"kg","None","0-1","60-90 s",{tip:"Pause 1 second at the bottom stretch."}),
+ I("pallof",3,10,12,null,5,"kg","None","1-2","60 s",{per:"per side",tip:"Hold 2 seconds with arms straight; don't let the cable twist you."}),
+ I("crunch",3,10,15,null,5,"kg","None","1-2","60 s"),
+ I("side",2,20,40,null,5,"time","None","1-2","60 s",{u:"s",per:"per side",next:"Knees, then feet, then lift the top leg."})]},
 {id:0,d:"Sunday",t:"Rest",sub:"Easy walk",items:[]}
 ];
 const UNIT={kg:"kg",bar:"kg",db:"kg",help:"kg help",bw:"",time:""};
