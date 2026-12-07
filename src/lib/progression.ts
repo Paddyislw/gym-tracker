@@ -1,0 +1,91 @@
+// Progression rules, moved unchanged from the original index.html.
+// The next weight is based on what was actually logged; you move up when
+// every set reaches the top of the rep range.
+import type { Data, Day, Entry, Item } from "./types.ts";
+import { fmt, parse, ymd } from "./dates.ts";
+
+export const UNIT: Record<string, string> = { kg: "kg", bar: "kg", db: "kg", help: "kg help", bw: "", time: "" };
+
+export const track = (day: Day, it: Item) => day.id + ":" + it.k;
+
+export function entries(DB: Data, tk: string): string[] {
+  return Object.keys(DB.log)
+    .filter(d => DB.log[d][tk] && DB.log[d][tk].r.some(x => (x as number) > 0))
+    .sort();
+}
+
+export interface Judgement {
+  done: number;
+  all: boolean;
+  top: boolean;
+  w: number | null;
+  next: number | null;
+  text: string;
+}
+
+export function judge(it: Item, e: Entry): Judgement {
+  const r = e.r.slice(0, it.s).map(x => +(x as number) || 0),
+    done = r.filter(x => x > 0).length;
+  const ws = e.w.slice(0, it.s).map(x => +(x as number)).filter(x => x > 0);
+  const w = ws.length ? Math.min(...ws) : null;
+  const all = done >= it.s,
+    top = all && r.every(x => x >= it.hi);
+  let next: number | null = w,
+    text = "";
+  if (it.ty == "time" || it.ty == "bw") {
+    text = top
+      ? `All sets hit ${it.hi}${it.u == "s" ? " s" : ""}. Next: ${it.next}`
+      : `Aim for ${it.hi}${it.u == "s" ? " s" : " reps"} on every set.`;
+    return { done, all, top, w, next: null, text };
+  }
+  if (w == null) return { done, all, top, w, next: null, text: "" };
+  if (top) {
+    next = it.ty == "help" ? Math.max(0, w - it.inc) : w + it.inc;
+    text =
+      it.ty == "help" && next == 0
+        ? "Passed! Try your first unassisted pull-up."
+        : `Passed! Next time: ${fmt(next)} ${UNIT[it.ty]}.`;
+  } else if (all) {
+    text = `Stay at ${fmt(w)} ${UNIT[it.ty]} next time and beat these reps.`;
+  }
+  return { done, all, top, w, next, text };
+}
+
+export interface Target {
+  w: number | null;
+  from: string | null;
+  j?: Judgement;
+}
+
+/** Weight to use on `date`, from the latest session before it. */
+export function target(DB: Data, day: Day, it: Item, date: string): Target {
+  const tk = track(day, it),
+    prev = entries(DB, tk).filter(d => d < date);
+  if (!prev.length) return { w: it.w, from: null };
+  const last = prev[prev.length - 1],
+    j = judge(it, DB.log[last][tk]);
+  return { w: j.next ?? j.w ?? it.w, from: last, j };
+}
+
+export function latestBW(DB: Data): number {
+  const k = Object.keys(DB.bw).sort();
+  return k.length ? DB.bw[k[k.length - 1]] : 117;
+}
+
+/** Was this plan day trained in the Monday-to-Sunday week that contains `date`? */
+export function weekDone(DB: Data, day: Day, date: string): boolean {
+  const now = parse(date),
+    start = new Date(now);
+  start.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+  const s = ymd(start),
+    e = new Date(start);
+  e.setDate(start.getDate() + 6);
+  const en = ymd(e);
+  return Object.keys(DB.log).some(
+    d =>
+      d >= s &&
+      d <= en &&
+      parse(d).getDay() == day.id &&
+      Object.keys(DB.log[d]).some(k => k.startsWith(day.id + ":") && DB.log[d][k].r.some(x => (x as number) > 0)),
+  );
+}

@@ -1,0 +1,108 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { View } from "./lib/types.ts";
+import { findDay, plan } from "./lib/plan.ts";
+import { today } from "./lib/dates.ts";
+import { getEpoch, setToast, useDataVersion } from "./lib/store.ts";
+import { Sidebar } from "./components/Sidebar.tsx";
+import { Lightbox, type Photo } from "./components/Lightbox.tsx";
+import { DayView } from "./views/DayView.tsx";
+import { WarmUpView } from "./views/WarmUpView.tsx";
+import { BodyWeightView } from "./views/BodyWeightView.tsx";
+import { BackupView } from "./views/BackupView.tsx";
+
+function titleFor(view: View): string {
+  if (view === "bw") return "Body weight";
+  if (view === "data") return "Backup";
+  if (typeof view == "string") return plan.warmups[view.slice(3)].t;
+  const d = findDay(view);
+  return `${d.d.slice(0, 3)}: ${d.t}`;
+}
+
+export function App() {
+  useDataVersion();
+  const [view, setView] = useState<View>(new Date().getDay());
+  const [date, setDate] = useState(today);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [photo, setPhoto] = useState<Photo | null>(null);
+  const [nav, setNav] = useState(0);
+
+  /* toast */
+  const [toastText, setToastText] = useState("");
+  const [toastOn, setToastOn] = useState(false);
+  const toastTimer = useRef<number>(undefined);
+  useEffect(() => {
+    setToast(t => {
+      setToastText(t);
+      setToastOn(true);
+      clearTimeout(toastTimer.current);
+      toastTimer.current = window.setTimeout(() => setToastOn(false), 1800);
+    });
+  }, []);
+
+  const go = useCallback((v: View) => {
+    setView(v);
+    if (typeof v == "number") {
+      const t = new Date().getDay();
+      if (v == t) setDate(today);
+    }
+    setMenuOpen(false);
+    setNav(n => n + 1);
+    window.scrollTo(0, 0);
+  }, []);
+
+  const onPhoto = useCallback((base: string, title: string, j: number) => setPhoto({ base, title, j }), []);
+
+  let content;
+  if (view === "bw") content = <BodyWeightView />;
+  else if (view === "data") content = <BackupView />;
+  else if (typeof view == "string") content = <WarmUpView wkey={view.slice(3)} onPhoto={onPhoto} />;
+  else
+    content = (
+      <DayView
+        dayId={view}
+        date={date}
+        setDate={setDate}
+        goWarmup={k => go(`wu-${k}`)}
+        onPhoto={onPhoto}
+      />
+    );
+
+  return (
+    <>
+      <div className="app">
+        <div className={"scrim" + (menuOpen ? " open" : "")} id="scrim" onClick={() => setMenuOpen(false)}></div>
+        <aside className={"side" + (menuOpen ? " open" : "")} id="side" aria-label="Days">
+          <div className="brand">
+            <i>G</i>
+            <b>Gym Tracker</b>
+          </div>
+          <Sidebar view={view} date={date} go={go} />
+        </aside>
+        <div>
+          <header className="topbar">
+            <button
+              type="button"
+              id="menu"
+              aria-controls="side"
+              aria-expanded={menuOpen}
+              aria-label="Open menu"
+              onClick={() => setMenuOpen(true)}
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+              </svg>
+            </button>
+            <span id="toptitle">{titleFor(view)}</span>
+          </header>
+          <main id="main" key={`${nav}|${getEpoch()}`}>
+            {content}
+          </main>
+        </div>
+      </div>
+      <div className={"toast" + (toastOn ? " show" : "")} id="toast" role="status">
+        {toastText}
+      </div>
+      <Lightbox photo={photo} setPhoto={setPhoto} />
+    </>
+  );
+}
