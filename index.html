@@ -138,6 +138,14 @@ details.hist summary{cursor:pointer;font-weight:600;min-height:40px;display:flex
 .btn:focus-visible{outline:3px solid #a998ea;outline-offset:2px}
 textarea{width:100%;min-height:120px;border:1.5px solid var(--lav2);border-radius:10px;background:#fcfbff;padding:10px;font-size:14px}
 .note{font-size:14px;color:var(--soft);margin:0}
+.wustep{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;background:var(--sky);border-radius:18px;padding:16px;margin-bottom:18px}
+.wustep .num,.wu .num{font:700 15px "Barlow Condensed",sans-serif;background:var(--lav);color:var(--ink);border-radius:8px;min-width:28px;height:28px;display:grid;place-items:center}
+.wustep h2{font-size:26px;margin:0}
+.wustep p{margin:4px 0 0}
+.dose{font-weight:700;color:#b4473a;font-size:16px}
+.how{margin:0;font-size:15px}
+.why{font-size:14px;color:var(--soft)}
+.wulink{background:var(--peach);border:0;border-radius:999px;padding:4px 14px;font-size:14px;font-weight:700;color:#b4473a;cursor:pointer;min-height:32px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:10px 16px;font-weight:600;z-index:30;display:none}
 .toast.show{display:block}
 </style>
@@ -317,7 +325,7 @@ function renderNav(){
   const td=new Date().getDay();
   nav.innerHTML='<div class="grp">This week</div>'+ORDER.map(id=>{const d=PLAN.find(p=>p.id==id);
     return `<button type="button" data-v="${id}" aria-current="${view.day===id}"><span class="dn">${d.d.slice(0,3)}</span><span><span class="dt">${esc(d.t)}</span><br><span class="ds">${esc(d.sub)}</span></span>${id==td?'<span class="today">Today</span>':weekDone(d)?'<span class="done" title="Done this week"></span>':"<span></span>"}</button>`}).join("")
-   +`<div class="navsep"></div><div class="grp">Tools</div><button type="button" data-v="bw" aria-current="${view.day==="bw"}"><span class="dn">kg</span><span class="dt">Body weight</span><span></span></button><button type="button" data-v="data" aria-current="${view.day==="data"}"><span class="dn">&#8635;</span><span class="dt">Backup and restore</span><span></span></button>`;
+   +`<div class="navsep"></div><div class="grp">Warm-up</div>`+[["push","Push","Tue, Fri"],["pull","Pull","Mon, Thu"],["legs","Legs + core","Wed, Sat"]].map(([k,t,s])=>`<button type="button" data-v="wu-${k}" aria-current="${view.day==="wu-"+k}"><span class="dn">&#9675;</span><span><span class="dt">${t}</span><br><span class="ds">${s}</span></span><span></span></button>`).join("")+`<div class="navsep"></div><div class="grp">Tools</div><button type="button" data-v="bw" aria-current="${view.day==="bw"}"><span class="dn">kg</span><span class="dt">Body weight</span><span></span></button><button type="button" data-v="data" aria-current="${view.day==="data"}"><span class="dn">&#8635;</span><span class="dt">Backup and restore</span><span></span></button>`;
 }
 nav.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const v=b.dataset.v;view.day=isNaN(+v)?v:+v;if(typeof view.day=="number"){const t=new Date().getDay();view.date=view.day==t?today:view.date}closeMenu();render();window.scrollTo(0,0)});
 function closeMenu(){side.classList.remove("open");scrim.classList.remove("open");menu.setAttribute("aria-expanded","false")}
@@ -363,7 +371,7 @@ function exCard(day,it,n){
     if(it.ty=="bar"&&tw!=null&&tw>20)why+=` Plates: ${fmt((tw-20)/2)} kg each side.`;
   }
   const res=`<div class="result" data-res>${resHTML(day,it,e,t)}</div>`;
-  return `<article class="ex" data-tk="${tk}" data-k="${it.k}" data-day="${day.id}">
+  return `<article class="ex" data-tk="${tk}" data-k="${it.k}" data-day="${day.id}" data-title="${esc(x.n)}">
 <div class="ph${x.tall?" tall":""}"><div><img src="images/${it.k}_0.jpg" alt="${esc(x.n)}, start" loading="lazy"><span>Start</span></div><div><img src="images/${it.k}_1.jpg" alt="${esc(x.n)}, finish" loading="lazy"><span>Finish</span></div></div>
 <div class="exb">
 <div class="exh"><span class="num">${n}</span><div><h2>${esc(x.n)}</h2>${x.a?`<div class="alias">Your name: ${esc(x.a)}</div>`:""}</div></div>
@@ -385,7 +393,7 @@ function renderDay(){
   h+=`</div>`;
   if(!day.items.length){main.innerHTML=h+`<div class="rest"><h2 class="cond" style="font-size:28px;margin:0 0 8px">Rest day</h2><p>No weights today. Take an easy 30 to 45 minute walk at a pace where you can still talk.</p><p class="note">Next session: Monday, Pull A.</p></div>`;return}
   const sets=day.items.reduce((a,b)=>a+b.s,0);
-  h+=`<div class="summary"><span>${day.items.length} exercises</span><span>${sets} working sets</span><span>Then 12 min incline walk</span></div>`;
+  h+=`<div class="summary"><button type="button" class="wulink" data-wu="${DAYWU[day.id]}">Start with the ${WU[DAYWU[day.id]].t.toLowerCase()} (${WU[DAYWU[day.id]].min}) &rarr;</button><span>${day.items.length} exercises</span><span>${sets} working sets</span><span>Then 12 min incline walk</span></div>`;
   h+=day.items.map((it,i)=>exCard(day,it,i+1)).join("");
   h+=`<div class="end"><b>Finish:</b> 12 minutes of incline walking, plus casual basketball if you like. Everything you typed is already saved.</div>`;
   main.innerHTML=h;
@@ -428,6 +436,7 @@ function renderBW(){
 <div class="panel"><h2>Entries</h2>${ks.length?ks.map(k=>`<div class="hrow"><span>${nice(k)}</span><span>${fmt(DB.bw[k])} kg <button type="button" class="btn alt" data-del="${k}" style="min-height:32px;padding:0 10px;margin-left:8px">Delete</button></span></div>`).join(""):'<p class="note">No entries yet.</p>'}</div>`;
 }
 main.addEventListener("click",e=>{
+  const wl=e.target.closest(".wulink");if(wl){view.day="wu-"+wl.dataset.wu;render();window.scrollTo(0,0);return}
   if(e.target.id=="bwsave"){const d=document.getElementById("bwd").value,v=+document.getElementById("bwv").value;if(d&&v>0){DB.bw[d]=v;save();toast("Saved");render()}}
   const del=e.target.dataset&&e.target.dataset.del;if(del){delete DB.bw[del];save();render()}
   if(e.target.id=="exp"){const t=JSON.stringify(DB);try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"application/json"}));a.download=`gym-backup-${today}.json`;document.body.appendChild(a);a.click();a.remove()}catch(err){}toast("Backup file created")}
@@ -449,19 +458,55 @@ function renderData(){
 /* ---------- photo viewer ---------- */
 const lb=document.getElementById("lb"),lbi=document.getElementById("lbi"),lbt=document.getElementById("lbt");
 let lbk=null,lbj=0;
-function lbShow(j){lbj=j;lbi.src=`images/full/${lbk}_${j}.jpg`;lbi.alt=`${lbt.textContent}, ${j?"finish":"start"} position`;lb.querySelectorAll(".lbnav button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.j===j)))}
-function lbOpen(k,j){lbk=k;lbt.textContent=EX[k].n;lb.hidden=false;document.body.style.overflow="hidden";lbShow(j);document.getElementById("lbx").focus()}
+function lbShow(j){lbj=j;lbi.src=`${lbk}_${j}.jpg`;lbi.alt=`${lbt.textContent}, ${j?"finish":"start"} position`;lb.querySelectorAll(".lbnav button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.j===j)))}
+function lbOpen(base,title,j){lbk=base;lbt.textContent=title;lb.hidden=false;document.body.style.overflow="hidden";lbShow(j);document.getElementById("lbx").focus()}
 function lbClose(){lb.hidden=true;document.body.style.overflow="";lbk=null}
-main.addEventListener("click",e=>{const im=e.target.closest(".ph img");if(!im)return;const m=im.getAttribute("src").match(/images\/(\w+)_(\d)\.jpg/);if(m)lbOpen(m[1],+m[2])});
+main.addEventListener("click",e=>{const im=e.target.closest(".ph img");if(!im)return;const src=im.getAttribute("src"),m=src.match(/^images\/(.+)_(\d)\.jpg$/);if(!m)return;const t=im.closest("[data-title]");lbOpen("images/full/"+m[1],t?t.dataset.title:(EX[m[1]]?EX[m[1]].n:""),+m[2])});
 lb.addEventListener("click",e=>{if(e.target.id=="lbx"||e.target===lb||e.target.id=="lbimg")lbClose();const b=e.target.closest(".lbnav button");if(b)lbShow(+b.dataset.j)});
 document.addEventListener("keydown",e=>{if(lb.hidden)return;if(e.key=="Escape")lbClose();if(e.key=="ArrowRight"||e.key=="ArrowLeft")lbShow(lbj?0:1)});
 let tx=null;
 lb.addEventListener("touchstart",e=>{tx=e.touches[0].clientX},{passive:true});
 lb.addEventListener("touchend",e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>40)lbShow(lbj?0:1);tx=null});
 
+/* ---------- warm-ups ---------- */
+const W=(i,n,dose,how,why)=>({i,n,dose,how,why});
+const WU={
+push:{t:"Push warm-up",days:"Tuesday and Friday",min:"8-10 min",first:"bench press",steps:[
+ W("arm_circles","Arm circles","10 forwards, 10 backwards","Start small and make the circles bigger each rep.","Gets blood into the shoulders."),
+ W("band_pull_apart","Band pull-apart","2 x 15","Light band, arms straight at chest height; pull until the band touches your chest and squeeze your shoulder blades.","Switches on the upper back so your shoulders stay steady on the bench."),
+ W("external_rotation_with_band","Band external rotation","1 x 12 per arm","Elbow pinned to your side, bent 90 degrees; rotate your hand outward slowly.","Warms the small rotator cuff muscles that protect the shoulder when pressing."),
+ W("cat_stretch","Cat-cow","8 slow reps","On hands and knees, round your back up, then let it sag and look up. Move with your breathing.","Loosens your upper back for a better bench setup and overhead press."),
+ W("incline_push_up","Incline push-up","1 x 10, easy","Hands on a bench or box, body in a straight line, smooth reps.","Rehearses the pressing pattern before any weight goes on.")]},
+pull:{t:"Pull warm-up",days:"Monday and Thursday",min:"8-10 min",first:"assisted pull-up",steps:[
+ W("arm_circles","Arm circles","10 forwards, 10 backwards","Start small and make the circles bigger each rep.","Gets blood into the shoulders."),
+ W("cat_stretch","Cat-cow","8 slow reps","On hands and knees, round your back up, then let it sag and look up.","Mobilises your spine before rows load it."),
+ W("scapular_pull_up","Scapular pull-up","2 x 8","On the assist machine with extra help: hang with straight arms, then pull your shoulders down away from your ears without bending your elbows.","Teaches your lats and shoulder blades to start every pull."),
+ W("band_pull_apart","Band pull-apart","1 x 15","Light band, arms straight; squeeze your shoulder blades together.","Wakes up the upper back and rear shoulders."),
+ W("straight_arm_pulldown","Straight-arm pulldown","1 x 12, light","At a cable with a bar or rope: arms nearly straight, sweep the handle down to your thighs.","Gets your lats working before pulldowns and rows.")]},
+legs:{t:"Legs + core warm-up",days:"Wednesday and Saturday",min:"10-12 min",first:"deadlift or squat",steps:[
+ W("standing_hip_circles","Standing hip circles","8 each way per leg","Hold the rack for balance; draw big slow circles with your knee.","Loosens the hips in every direction."),
+ W("inchworm","Inchworm","5 reps","Bend down, walk your hands out to a plank, walk them back. If this is uncomfortable, do 10 hip hinges with hands on your thighs instead.","Warms the hamstrings and core, which matters most before deadlifts."),
+ W("worlds_greatest_stretch","World's greatest stretch","4 per side","Step into a long lunge, put the same-side elbow down toward your instep, then rotate that arm to the ceiling. Hold 2 seconds each position.","Opens hips, hip flexors and upper back in one move."),
+ W("butt_lift_bridge","Glute bridge","2 x 10","On your back, feet flat; push through your heels and squeeze your glutes for 2 seconds at the top.","Switches on the glutes so they share the work in squats and deadlifts."),
+ W("bodyweight_squat","Bodyweight squat","1 x 10, slow","Squat to the depth you use on the Smith machine; a bench behind you is fine.","Rehearses depth and gets the knees warm."),
+ W("dead_bug","Dead bug","6 per side, slow","On your back, arms up, knees bent; lower the opposite arm and leg while keeping your lower back pressed to the floor.","Practises bracing your core before heavy lifts.")]}
+};
+const DAYWU={1:"pull",4:"pull",2:"push",5:"push",3:"legs",6:"legs"};
+function renderWU(key){
+  const w=WU[key];
+  document.getElementById("toptitle").textContent=w.t;
+  let h=`<div class="dayhead"><div><h1>${esc(w.t)}</h1><p>Before ${esc(w.days)}. About ${esc(w.min)}, done in this order.</p></div></div>
+<div class="summary"><span>${w.steps.length+2} steps</span><span>${esc(w.min)}</span><span>No heavy stretching holds</span></div>
+<div class="wustep plain"><span class="num">1</span><div><h2 class="cond">Easy cardio</h2><p class="dose">3-5 minutes</p><p>Bike or walk at an easy pace until you feel slightly warm.</p><p class="why">Raises body temperature so muscles and joints move better.</p></div></div>`;
+  h+=w.steps.map((s,i)=>`<article class="ex wu" data-title="${esc(s.n)}"><div class="ph"><div><img src="images/wu/${s.i}_0.jpg" alt="${esc(s.n)}, start" loading="lazy"><span>Start</span></div><div><img src="images/wu/${s.i}_1.jpg" alt="${esc(s.n)}, finish" loading="lazy"><span>Finish</span></div></div><div class="exb"><div class="exh"><span class="num">${i+2}</span><div><h2>${esc(s.n)}</h2><div class="dose">${esc(s.dose)}</div></div></div><p class="how">${esc(s.how)}</p><p class="tip">${esc(s.why)}</p></div></article>`).join("");
+  h+=`<div class="wustep plain"><span class="num">${w.steps.length+2}</span><div><h2 class="cond">Ramp-up sets</h2><p>Go to your first exercise (${esc(w.first)}) and do the warm-up sets listed on its card, then start your working sets.</p><p class="why">Light sets with few reps prepare you for the heavy weight without tiring you.</p></div></div>
+<p class="note" style="margin-top:14px">Keep these moving and light; save long stretching holds for after your session, since holding stretches for a long time right before lifting can slightly reduce strength.</p>`;
+  main.innerHTML=h;
+}
+
 function render(){
   renderNav();
-  if(view.day==="bw")renderBW();else if(view.day==="data")renderData();else renderDay();
+  if(view.day==="bw")renderBW();else if(view.day==="data")renderData();else if(typeof view.day=="string"&&view.day.startsWith("wu-"))renderWU(view.day.slice(3));else renderDay();
 }
 render();
 
