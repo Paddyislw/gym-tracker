@@ -188,7 +188,7 @@ textarea{width:100%;min-height:120px;border:1.5px solid var(--lav2);border-radiu
 <script>
 {
 /* ---------- exercise library ---------- */
-const YQ={"assist": "assisted pull up machine proper form", "pulldown": "lat pulldown proper form", "bor": "barbell bent over row proper form", "sapd": "single arm close grip cable pulldown neutral grip form", "preach": "preacher curl machine proper form", "hammer": "dumbbell hammer curl proper form", "bench": "barbell bench press proper form", "incline": "incline dumbbell press proper form", "spress": "shoulder press machine proper form", "pec": "pec deck chest fly machine form", "latm": "lateral raise machine proper form", "push": "tricep pushdown proper form", "ohtri": "cable overhead tricep extension form", "squat": "smith machine squat proper form", "rdl": "romanian deadlift proper form", "legp": "leg press proper form", "legx": "leg extension proper form", "legc": "seated leg curl proper form", "calf": "standing calf raise proper form", "pallof": "pallof press proper form", "crunch": "cable crunch proper form", "side": "side plank proper form", "tbar": "landmine t bar row with handle form", "cgpd": "close grip v bar lat pulldown form", "rpec": "reverse pec deck rear delt fly form", "icurl": "incline dumbbell curl proper form", "lat": "dumbbell lateral raise proper form", "dead": "conventional deadlift proper form beginners", "hang": "captain's chair knee raise form", "plank": "plank proper form", "carry": "suitcase carry form"};
+const YQ={"assist": "assisted pull up machine proper form", "pulldown": "lat pulldown proper form", "bor": "barbell bent over row proper form", "sapd": "single arm close grip cable pulldown neutral grip form", "preach": "preacher curl machine proper form", "hammer": "dumbbell hammer curl proper form", "bench": "barbell bench press proper form", "incline": "incline dumbbell press proper form", "spress": "shoulder press machine proper form", "pec": "pec deck chest fly machine form", "latm": "lateral raise machine proper form", "push": "tricep pushdown proper form", "ohtri": "cable overhead tricep extension form", "squat": "smith machine squat proper form", "rdl": "romanian deadlift proper form", "legp": "leg press proper form", "belt": "belt squat machine proper form", "legx": "leg extension proper form", "legc": "seated leg curl proper form", "calf": "standing calf raise proper form", "pallof": "pallof press proper form", "crunch": "cable crunch proper form", "side": "side plank proper form", "tbar": "landmine t bar row with handle form", "cgpd": "close grip v bar lat pulldown form", "rpec": "reverse pec deck rear delt fly form", "icurl": "incline dumbbell curl proper form", "lat": "dumbbell lateral raise proper form", "dead": "conventional deadlift proper form beginners", "hang": "captain's chair knee raise form", "plank": "plank proper form", "carry": "suitcase carry form"};
 const yt=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
 const YTI='<svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" rx="4" fill="#e24a3b"/><path d="M9 4.5v7l6-3.5z" fill="#fff"/></svg>';
 const YV={"sapd": "8zA8DjHRaq0", "hammer": "NyW2fT2gQhM", "bodyweight_squat": "H9GIaOK2vBc", "dead_bug": "rLwILN9NTlY", "assist": "Nqy1rtyVH2o", "pulldown": "02Qci1-0Aao", "bor": "UL8ZcK64KxA", "preach": "dnJ1vNlhzHY", "bench": "_FkbD0FhgVE", "incline": "8fXfwG4ftaQ", "spress": "6v4nrRVySj0", "pec": "a9vQ_hwIksU", "push": "jMIMHK_L6cg", "ohtri": "9Ark9S11uXw", "squat": "jPrzu4kp47o", "rdl": "FA-Lj34jOPI", "legp": "yhnG1lv92OY", "legx": "iQ92TuvBqRo", "legc": "xdbEG3xGLI8", "calf": "baEXLy09Ncc", "pallof": "P1H4IzD9rbQ", "side": "WWPpxTrE0Uk", "tbar": "8c23NBbwLBc", "cgpd": "wrt5Y25QbH4", "rpec": "BmJHBBZRpZg", "icurl": "uCUaRFlA9vE", "lat": "Myim1WH6Qec", "dead": "xNwpvDuZJ3k", "hang": "2nNtGEcTy-A", "plank": "tqBPw5nXlXY", "carry": "UFV61B5kwW8", "arm_circles": "Po82AIsBFCM", "band_pull_apart": "U2aKexwAWfM", "external_rotation_with_band": "FeCio_IImxc", "cat_stretch": "7SxZVvp1CY4", "incline_push_up": "mf2KBpY2qAA", "lower_back_curl": "v-sgcovIOcA", "scapular_pull_up": "mrM1UaOGM_k", "straight_arm_pulldown": "zECTZHrvuMg", "standing_hip_circles": "OqR7Tl6SPLQ", "inchworm": "IwhxkfdFIvA", "worlds_greatest_stretch": "PE-UuERblwA", "butt_lift_bridge": "LkCJxld5Bj4"};
@@ -210,6 +210,7 @@ ohtri:{n:"Overhead triceps extension",a:"Overhead tricep"},
 squat:{n:"Smith machine squat",a:"Squats",cap:"Log the weight the way your gym counts it, and keep it the same every time. Smith bars weigh different amounts on different machines."},
 rdl:{n:"Romanian deadlift"},
 legp:{n:"Leg press"},
+belt:{n:"Belt squat",nophoto:1,cap:"No photo yet: tap the video button to see the movement."},
 legx:{n:"Leg extension",a:"Aage"},
 legc:{n:"Seated leg curl",a:"Peeche"},
 calf:{n:"Calf raise"},
@@ -246,7 +247,7 @@ const PLAN=[
  I("ohtri",3,10,12,40,5,"kg","None","1","90 s")]},
 {id:3,d:"Wednesday",t:"Legs A",sub:"Deadlift + core",items:[
  I("dead",3,3,5,105,5,"bar","60 kg x 5, 80 kg x 3, 95 kg x 1","2-3","3-4 min",{tip:"Bar over mid-foot, brace before every rep."}),
- I("legp",3,10,12,null,10,"kg","1 lighter set x 10","1-2","2 min"),
+ I("belt",3,10,12,null,5,"kg","1 lighter set x 10","1-2","2 min",{tip:"Belt low on your hips, chest up, push through your whole foot. Your back carries no load, so focus on deep, controlled reps."}),
  I("legc",3,10,12,40,5,"kg","None","0-1","90 s"),
  I("calf",3,12,15,null,5,"kg","None","0-1","60-90 s"),
  I("hang",3,8,15,null,0,"bw","None","1-2","60 s",{next:"Slower lowering, then straight-leg raises."}),
@@ -270,7 +271,7 @@ const PLAN=[
 {id:6,d:"Saturday",t:"Legs B",sub:"Squat + core",items:[
  I("squat",3,6,8,90,5,"kg","Empty bar x 10, 50 kg x 5, 70 kg x 3, 80 kg x 1","2","3-4 min",{tip:"Feet slightly in front of the bar, go as deep as you can without pain, same depth every rep. Use the safety stops."}),
  I("rdl",2,8,10,60,5,"bar","1 set x 8 at 40 kg","2-3","2-3 min",{tip:"Hips back, slight knee bend, bar close to your legs."}),
- I("legp",2,10,12,null,10,"kg","None after squats","1-2","2 min"),
+ I("belt",2,10,12,null,5,"kg","None after squats","1-2","2 min",{tip:"Belt low on your hips, chest up, push through your whole foot. Go as deep as you can control."}),
  I("legx",3,10,15,70,5,"kg","None","0-1","90 s"),
  I("legc",3,10,15,40,5,"kg","None","0-1","90 s"),
  I("calf",3,12,15,null,5,"kg","None","0-1","60-90 s",{tip:"Pause 1 second at the bottom stretch."}),
@@ -407,7 +408,7 @@ function exCard(day,it,n){
   }
   const res=`<div class="result" data-res>${resHTML(day,it,e,t)}</div>`;
   return `<article class="ex" data-tk="${tk}" data-k="${it.k}" data-day="${day.id}" data-title="${esc(x.n)}">
-<div class="ph${x.tall?" tall":""}"><div><img src="images/${it.k}_0.jpg" alt="${esc(x.n)}, start" loading="lazy"><span>Start</span></div><div><img src="images/${it.k}_1.jpg" alt="${esc(x.n)}, finish" loading="lazy"><span>Finish</span></div></div>
+${x.nophoto?"":`<div class="ph${x.tall?" tall":""}"><div><img src="images/${it.k}_0.jpg" alt="${esc(x.n)}, start" loading="lazy"><span>Start</span></div><div><img src="images/${it.k}_1.jpg" alt="${esc(x.n)}, finish" loading="lazy"><span>Finish</span></div></div>`}
 <div class="exb">
 <div class="exh"><span class="num">${n}</span><div class="exn"><h2>${esc(x.n)}</h2>${x.a?`<div class="alias">Your name: ${esc(x.a)}</div>`:""}</div>${ytBtn(YQ[it.k]||x.n+" proper form",it.k)}</div>
 ${x.cap?`<p class="cap">${esc(x.cap)}</p>`:""}
