@@ -265,7 +265,7 @@
      "lift": "deadlift"
     },
     {
-     "k": "belt",
+     "k": "legp",
      "s": 3,
      "lo": 10,
      "hi": 12,
@@ -276,7 +276,7 @@
      "rir": "1-2",
      "rest": "2 min",
      "u": "reps",
-     "tip": "Belt low on your hips, chest up, push through your whole foot. Your back carries no load, so focus on deep, controlled reps."
+     "tip": "Back and hips flat on the pad, feet shoulder-width in the middle of the platform. Lower until your knees come toward your chest without your lower back lifting, then push through your whole foot. Don't lock your knees at the top."
     },
     {
      "k": "legc",
