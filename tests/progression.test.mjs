@@ -73,7 +73,7 @@ test("progression matches the original app on random logs", () => {
 test("plan items are the original PLAN items", () => {
   const L = legacy({ log: {}, bw: {} });
   L.PLAN.forEach((d, i) => d.items.forEach((it, j) => {
-    const { lift, ...rest } = plan.days[i].items[j];
+    const { lift, light, ...rest } = plan.days[i].items[j];
     assert.deepEqual(rest, JSON.parse(JSON.stringify(it)));
   }));
 });

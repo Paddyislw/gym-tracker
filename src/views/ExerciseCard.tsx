@@ -1,6 +1,6 @@
 import { useRef, type FormEvent, type ReactNode } from "react";
 import type { Day, Entry, Item } from "../lib/types.ts";
-import { UNIT, entries, judge, latestBW, target, track, type Target } from "../lib/progression.ts";
+import { UNIT, entries, judge, latestBW, suggest, track, type Suggestion } from "../lib/progression.ts";
 import { fmt, nice } from "../lib/dates.ts";
 import { currentUser, getDB, save } from "../lib/store.ts";
 import { isReadOnly } from "../lib/mode.ts";
@@ -31,7 +31,7 @@ function Mark({ it, r }: { it: Item; r: number | null | undefined }) {
   );
 }
 
-function Result({ day, it, e, t }: { day: Day; it: Item; e: Entry; t: Target }) {
+function Result({ day, it, e, t }: { day: Day; it: Item; e: Entry; t: Suggestion }) {
   const DB = getDB();
   const tk = track(day, it),
     j = judge(it, e);
@@ -56,7 +56,13 @@ function Result({ day, it, e, t }: { day: Day; it: Item; e: Entry; t: Target }) 
   );
   let now: ReactNode;
   if (j.done) {
-    if (j.all) now = j.top ? <span className="up">{j.text}</span> : j.text;
+    if (j.all && t.light)
+      now = j.top ? (
+        <span className="up">Passed! Next light day is still {t.light.pct}% of your heavy day.</span>
+      ) : (
+        `Next light day is ${t.light.pct}% of your heavy day again.`
+      );
+    else if (j.all) now = j.top ? <span className="up">{j.text}</span> : j.text;
     else
       now = (
         <>
@@ -72,7 +78,7 @@ function Result({ day, it, e, t }: { day: Day; it: Item; e: Entry; t: Target }) 
   );
 }
 
-function Goal({ it, tw, e }: { it: Item; tw: number | null; e: Entry }) {
+function Goal({ it, tw, e, light }: { it: Item; tw: number | null; e: Entry; light?: Suggestion["light"] }) {
   {
     const ws = e.w
       .slice(0, it.s)
@@ -84,7 +90,8 @@ function Goal({ it, tw, e }: { it: Item; tw: number | null; e: Entry }) {
   const r = e.r.slice(0, it.s).map(x => +(x as number) || 0);
   const hasW = it.ty != "bw" && it.ty != "time";
   let next = "";
-  if (hasW && tw != null) {
+  if (hasW && light) next = `then next time is ${light.pct}% of your ${light.heavy.d} weight`;
+  else if (hasW && tw != null) {
     const nw = it.ty == "help" ? Math.max(0, tw - it.inc) : tw + it.inc;
     next =
       it.ty == "help"
@@ -130,7 +137,7 @@ function Goal({ it, tw, e }: { it: Item; tw: number | null; e: Entry }) {
           );
         })}
       </div>
-      {done == it.s ? <p className="up">Done! You move up next session.</p> : null}
+      {done == it.s ? <p className="up">{light ? "Done! Nice work." : "Done! You move up next session."}</p> : null}
     </div>
   );
 }
@@ -210,7 +217,8 @@ export function ExerciseCard({
   const x = getPlan().exercises[it.k],
     tk = track(day, it),
     e = DB.log[date]?.[tk] || { w: [], r: [] };
-  const t = target(DB, day, it, date),
+  const heavy = it.light ? getPlan().days.find(d => d.id == it.light!.day) : undefined;
+  const t = suggest(DB, day, it, date, heavy),
     tw = t.w;
   const hasW = it.ty != "bw" && it.ty != "time";
   const repTxt = `${it.s} x ${it.lo}-${it.hi}${it.u == "s" ? " s" : it.u == "m" ? " m" : ""}${it.per ? " " + it.per : ""}`;
@@ -218,7 +226,13 @@ export function ExerciseCard({
     why = "";
   if (hasW) {
     big += tw != null ? ` @ ${fmt(tw)} ${UNIT[it.ty]}` : "";
-    if (tw == null) why = "Pick a weight you can do " + it.hi + " times with " + it.rir + " left, then log it.";
+    if (t.light && tw != null) {
+      const L = t.light;
+      why =
+        `${L.pct}% of ${fmt(L.ref)} kg ` +
+        (L.from ? `(your ${L.heavy.d} heavy day, ${nice(L.from)})` : `(your ${L.heavy.d} target)`) +
+        `, rounded to ${fmt(tw)} ${UNIT[it.ty]} so it loads with the plates you have. Change it below if you need to.`;
+    } else if (tw == null) why = "Pick a weight you can do " + it.hi + " times with " + it.rir + " left, then log it.";
     else if (t.from)
       why = t.j && t.j.top ? `Up from last time (${nice(t.from)}): you passed it.` : `Same as last time (${nice(t.from)}).`;
     else why = "Starting weight from your plan.";
@@ -251,7 +265,7 @@ export function ExerciseCard({
         }
       });
     }
-    if (!e2.r.some(x => (x as number) > 0) && !e2.w.some(x => x != null && x !== target(DB, day, it, date).w))
+    if (!e2.r.some(x => (x as number) > 0) && !e2.w.some(x => x != null && x !== suggest(DB, day, it, date, heavy).w))
       delete DB.log[date][tk];
     if (DB.log[date] && !Object.keys(DB.log[date]).length) delete DB.log[date];
     save(false, [`log|${date}|${tk}`]);
@@ -289,7 +303,7 @@ export function ExerciseCard({
           <span className="big">{big}</span>
           <span className="why">{why}</span>
         </div>
-        <Goal it={it} tw={t.w} e={e} />
+        <Goal it={it} tw={t.w} e={e} light={t.light} />
         <dl className="facts">
           <dt>Warm-up</dt>
           <dd>{it.wu}</dd>
