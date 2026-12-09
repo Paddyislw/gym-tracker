@@ -305,18 +305,18 @@
      "u": "reps"
     },
     {
-     "k": "hang",
+     "k": "crunch",
      "s": 3,
-     "lo": 8,
+     "lo": 12,
      "hi": 15,
      "w": null,
-     "inc": 0,
-     "ty": "bw",
+     "inc": 5,
+     "ty": "kg",
      "wu": "None",
      "rir": "1-2",
      "rest": "60 s",
      "u": "reps",
-     "next": "Slower lowering, then straight-leg raises."
+     "tip": "Kneel facing a high cable with the rope behind your head. Curl your ribs down toward your hips, keep your hips still, and come up slowly."
     },
     {
      "k": "plank",
