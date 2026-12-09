@@ -76,6 +76,60 @@ export function target(DB: Data, day: Day, it: Item, date: string): Target {
   return { w: j.next ?? j.w ?? it.w, from: last, j };
 }
 
+/** The gym's smallest plate. There are no 1.25 kg plates, so a barbell goes up 5 kg at a time. */
+export const PLATE = 2.5;
+export const BAR = 20;
+
+/** Round to the nearest weight the gym can actually load. */
+export function loadable(it: Item, w: number): number {
+  if (it.ty == "bar") {
+    const pair = 2 * PLATE; // plates go on both sides
+    return Math.max(BAR, BAR + Math.round((w - BAR) / pair) * pair);
+  }
+  // dumbbells come in 2.5 kg steps; machines move in the item's own step
+  const step = it.ty == "db" || !(it.inc > 0) ? PLATE : it.inc;
+  return Math.max(step, Math.round(w / step) * step);
+}
+
+export interface LightInfo {
+  pct: number;
+  /** heavy day weight the suggestion is based on */
+  ref: number;
+  /** date of that heavy session, or null when it came from the heavy day's target */
+  from: string | null;
+  heavy: Day;
+}
+
+export interface Suggestion extends Target {
+  light?: LightInfo;
+}
+
+/** Today's weight. On a light day (item.light) it is pct% of the most recent
+ *  heavy day weight for the same exercise, rounded to a loadable weight;
+ *  everything else uses target(). `heavy` is the plan day item.light points to. */
+export function suggest(DB: Data, day: Day, it: Item, date: string, heavy?: Day): Suggestion {
+  const base = target(DB, day, it, date);
+  if (!it.light || !heavy || it.ty == "bw" || it.ty == "time" || it.ty == "help") return base;
+  const hit = heavy.items.find(x => x.k == it.k);
+  if (!hit) return base;
+  const prev = entries(DB, track(heavy, hit)).filter(d => d <= date);
+  let ref: number | null = null,
+    from: string | null = null;
+  if (prev.length) {
+    from = prev[prev.length - 1];
+    const ws = DB.log[from][track(heavy, hit)].w
+      .slice(0, hit.s)
+      .map(x => +(x as number))
+      .filter(x => x > 0);
+    if (ws.length) ref = Math.min(...ws);
+    else from = null;
+  }
+  if (ref == null) ref = target(DB, heavy, hit, date).w;
+  if (ref == null) return base;
+  const pct = it.light.pct;
+  return { ...base, w: loadable(it, (ref * pct) / 100), light: { pct, ref, from, heavy } };
+}
+
 function lastWeightAnyPlan(DB: Data, k: string, date: string): number | null {
   const dates = Object.keys(DB.log)
     .filter(d => d < date)

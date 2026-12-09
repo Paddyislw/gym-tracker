@@ -17,6 +17,8 @@ export interface Item {
   swap?: string;
   next?: string;
   lift?: string;
+  /** Light version of a lift: suggest `pct`% of the weight from the same exercise on plan day `day`. */
+  light?: { day: number; pct: number };
 }
 
 export interface Day {

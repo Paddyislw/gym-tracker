@@ -22,7 +22,7 @@ L.PLAN.forEach((d, i) => {
   eq(`day ${d.id} warmup`, p.warmup, L.DAYWU[d.id] || null);
   eq(`day ${d.id} item count`, p.items.length, d.items.length);
   d.items.forEach((it, j) => {
-    const { lift, ...rest } = p.items[j];
+    const { lift, light, ...rest } = p.items[j];
     eq(`day ${d.id} item ${j} (${it.k})`, rest, it);
   });
 });

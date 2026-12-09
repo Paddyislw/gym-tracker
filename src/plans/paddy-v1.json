@@ -462,7 +462,11 @@
      "rest": "2-3 min",
      "u": "reps",
      "tip": "Smooth reps; this day is practice, not a test.",
-     "lift": "bench"
+     "lift": "bench",
+     "light": {
+      "day": 2,
+      "pct": 85
+     }
     },
     {
      "k": "incline",
@@ -475,7 +479,11 @@
      "wu": "1 set x 8 at 12.5 kg",
      "rir": "1-2",
      "rest": "2 min",
-     "u": "reps"
+     "u": "reps",
+     "light": {
+      "day": 2,
+      "pct": 85
+     }
     },
     {
      "k": "pec",
